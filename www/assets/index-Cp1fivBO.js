@@ -41467,7 +41467,8 @@ function readStore() {
     return structuredClone(initialStore);
   }
   const store = normalizeStore(JSON.parse(raw));
-  writeStore(store);
+  const serialized = JSON.stringify(store);
+  if (serialized !== raw) localStorage.setItem(storageKey, serialized);
   return store;
 }
 function normalizeStore(store) {

@@ -1,0 +1,253 @@
+/* Jun易·源 mobile-adapt.css — 小屏布局修复（不是改版：颜色、字体、视觉身份全部保留）
+* 加载方式：由 runtime/mobile-shim.js 在启动时以 <link> 注入到 <head> 末尾，
+* 因此在所有内置样式（assets/index-*.css、runtime/*.css、mobile-perf.css）之后
+* 生效，同等优先级下以本文件为准。每条规则都注明它修的「肇事规则」
+* （选择器 + 出处文件），审计全文见 UIADAPT.md。
+* 断点分工：900px 块只管安全区（与应用自带移动布局的启用断点一致）；
+* 600px 块管布局修复；pointer:coarse 块管触控目标与输入缩放。
+*/
+
+/* ================= 安全区（刘海 / 状态栏 / Home 指示条） =================
+* 肇事事实：index.html 已声明 viewport-fit=cover，页面会铺到状态栏之下；
+* 但全部内置 CSS 里 env(safe-area-inset-*) 出现次数为 0（已 grep 核实），
+* 顶栏和底部固定栏都没有为安全区留位 —— 真机截图里主页标题被状态栏时钟压住。
+*/
+@media (max-width: 900px) {
+/* 肇事规则：assets/index-*.css `.topbar { padding: 14px 24px;}`；
+commercial-polish.css @media(max-width:900px)
+`.shell.visual-suzhang.topbar { padding: 9px 12px!important; min-height: 70px!important;}`
+—— 顶栏贴着屏幕顶边，标题与 iOS 状态栏重叠。 */
+.topbar {
+padding-top: calc(14px + env(safe-area-inset-top, 0px));
+}
+.shell.visual-suzhang.topbar {
+padding-top: calc(9px + env(safe-area-inset-top, 0px))!important;
+}
+
+/* 肇事规则：assets/index-*.css @media(max-width:980px)
+`.sidebar { position: sticky; top: 0; height: auto; flex-direction: row;}`
+—— 默认（非苏章）主题在小屏把侧边栏变成顶栏，同样没有顶部安全区。 */
+.shell:not(.visual-suzhang).sidebar {
+padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* 肇事规则：commercial-polish.css @media(max-width:900px)
+`.shell.visual-suzhang.sidebar { position: fixed!important; inset: auto 0 0 0!important;
+height: 64px!important; padding: 0 8px!important;}`
+—— 苏章主题的底部标签栏固定 64px 贴底，Home 指示条会压在栏身上。
+修法：高度放开为自适应，底部补安全区；内部 nav 同步放开固定高。 */
+.shell.visual-suzhang.sidebar {
+height: auto!important;
+min-height: 64px;
+padding-bottom: env(safe-area-inset-bottom, 0px)!important;
+}
+.shell.visual-suzhang.sidebar nav {
+height: auto;
+min-height: 63px;
+}
+
+/* 肇事规则：commercial-polish.css @media(max-width:900px)
+`.shell.visual-suzhang.workspace { height: calc(100vh - 64px)!important;}`
+—— 工作区高度只扣了标签栏的 64px，没扣安全区，底部会多出一截被标签栏盖住。
+与上一条配套：标签栏实际高度 = 64px + 底部安全区。 */
+.shell.visual-suzhang.workspace {
+height: calc(100vh - 64px - env(safe-area-inset-bottom, 0px))!important;
+}
+
+/* 肇事规则：assets/index-*.css
+`.account-dialog-backdrop { position: fixed; inset: 0; padding: 16px;}`（另有一处 8px）
+—— 全屏弹窗遮罩四边等距，居中弹窗在刘海屏上可能顶进状态栏 / 压到指示条。 */
+.account-dialog-backdrop,
+.jiji-modal-backdrop {
+padding-top: max(16px, env(safe-area-inset-top, 0px));
+padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+}
+
+/* ================= 布局修复（≤600px） ================= */
+@media (max-width: 600px) {
+/*
+肇事规则：assets/index-*.css @media(max-width:980px)
+`.shell.theme-light.visual-suzhang.bazi-follow-composer,
+.shell.theme-light.visual-suzhang.liuyao-follow-composer,
+.shell.theme-light.visual-suzhang.daliuren-follow-composer
+{ position: sticky; bottom: 10px;}`
+—— 追问输入条被做成吸底悬浮条，主面板滚动时它盖在「过三关」说明文字与
+线程内容上，半透明底色让下层文字透出来，就是截图里文字与发送按钮叠印。
+修法：取消吸底，回到文档流里排在追问记录之后（位置关系与桌面一致）。 */
+.bazi-follow-composer,
+.liuyao-follow-composer,
+.daliuren-follow-composer {
+position: static!important;
+bottom: auto!important;
+}
+
+/* 肇事规则：assets/index-*.css
+`.bazi-follow-composer { grid-template-columns: minmax(0, 1fr) 132px auto;}`
+（六爻/大六壬同构；≤1100px 时中间列 104px）
+—— 390px 宽下输入框只剩约 100px，输入框、下拉、发送按钮挤成一团。
+修法：单列竖排，发送按钮整行。 */
+.bazi-follow-composer,
+.liuyao-follow-composer,
+.daliuren-follow-composer {
+grid-template-columns: minmax(0, 1fr)!important;
+}
+.bazi-follow-composer.primary,
+.liuyao-follow-composer.primary,
+.daliuren-follow-composer.primary {
+width: 100%;
+}
+
+/* 肇事规则：assets/index-*.css
+`.panel-grid.wide-left.bazi-three-column {
+grid-template-columns: minmax(260px, min(var(--bazi-left-w, 320px), 32vw)) 8px
+minmax(420px, 1fr) 8px
+minmax(44px, min(var(--bazi-right-w, 440px), 38vw));
+height: calc(100vh - 72px); min-height: 520px; overflow: hidden;}`
+（六爻同构；大六壬是 `.daliuren-three-column.daliuren-body` 同参数）
+—— 三列最小宽度合计 740px，390px 屏必然溢出/挤压；且列宽变量
+--bazi-left-w / --bazi-right-w 由桌面拖拽逻辑以 inline style 写入
+（JS 里钳制范围 左 260–560px、右 320–700px），CSS 侧无法改 inline 变量，
+只能在小屏直接接管轨道定义。应用自带 ≤980px / 苏章 ≤900px 有部分折叠，
+但大六壬.daliuren-body 与默认主题路径覆盖不全，这里统一兜底。 */
+.panel-grid.wide-left.bazi-three-column,
+.panel-grid.wide-left.liuyao-three-column,
+.daliuren-three-column.daliuren-body {
+grid-template-columns: minmax(0, 1fr)!important;
+height: auto!important;
+min-height: 0!important;
+overflow: visible!important;
+}
+.panel-grid.wide-left.bazi-three-column > *,
+.panel-grid.wide-left.liuyao-three-column > *,
+.daliuren-three-column.daliuren-body > * {
+grid-column: 1 / -1;
+width: 100%;
+min-width: 0;
+max-width: 100%;
+height: auto;
+max-height: none;
+}
+/* 肇事部件：`.workbench-resizer { width: 8px; cursor: col-resize;}`
+—— 桌面拖拽分隔条，触屏无用且占位。 */
+.bazi-three-column.workbench-resizer,
+.liuyao-three-column.workbench-resizer,
+.daliuren-three-column.workbench-resizer {
+display: none!important;
+}
+/* 肇事规则：assets/index-*.css `.panel--main { overflow: hidden;}` 与
+`.bazi-three-column.divination-main-panel { overflow: hidden;}`
+—— 单列后主面板高度不再受限，hidden 会把超出的阶段卡片直接裁掉。 */
+.divination-main-panel,
+.panel--main {
+overflow: visible!important;
+}
+
+/* 肇事规则：assets/index-*.css
+`.panel-grid.two { grid-template-columns: repeat(2, minmax(240px, 1fr));}`（最小 488px）
+`.panel-grid.three { grid-template-columns: repeat(3, minmax(180px, 1fr));}`（最小 556px）
+`.panel-grid.wide-left { grid-template-columns: minmax(480px, 1.45fr) minmax(280px, 0.75fr);
+height: calc(100vh - 72px); min-height: 560px; overflow: hidden;}`
+—— 默认主题在小屏没有折叠（只有苏章主题有），390px 下必然横向溢出。 */
+.panel-grid.two,
+.panel-grid.three,
+.panel-grid.wide-left {
+grid-template-columns: minmax(0, 1fr)!important;
+}
+.panel-grid.wide-left {
+height: auto!important;
+min-height: 0!important;
+overflow: visible!important;
+}
+
+/* 肇事规则：assets/index-*.css
+`.deep-rule-browser { grid-template-columns: 248px minmax(240px, 0.88fr) minmax(340px, 1.22fr);
+height: min(660px, calc(100vh - 220px)); min-height: 500px; overflow: hidden;}`
+—— 规则工坊三栏最小 828px，只有苏章主题在 ≤1180px 折叠，默认主题小屏溢出。 */
+.deep-rule-browser {
+grid-template-columns: minmax(0, 1fr)!important;
+height: auto!important;
+min-height: 0!important;
+overflow: visible!important;
+}
+
+/* 肇事规则：assets/index-*.css
+`.library-workbench { grid-template-columns: 300px minmax(340px, 1fr) minmax(300px, 0.8fr);
+height: calc(100vh - 72px); min-height: 560px; overflow: hidden;}`
+—— 自带 ≤1180px 已折叠为 1fr 且 height:auto，这里只补 overflow 防裁切。 */
+.library-workbench {
+overflow: visible!important;
+}
+
+/* 肇事规则：runtime/dayan-workbench.css
+`.dayan-toast { position: fixed; right: 24px; bottom: 24px; max-width: 420px; z-index: 9999;}`
+—— 大衍筮法 toast 固定在右下角，正落在苏章底部标签栏（64px + 安全区）的位置上。
+修法：抬到标签栏之上，并改为左右留白的整幅提示。 */
+.dayan-toast {
+left: 12px;
+right: 12px;
+max-width: none;
+bottom: calc(24px + 64px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 肇事规则：runtime/dayan-workbench.css @media(max-width:760px)
+`.dayan-shell.is-entrance nav.dayan-tabs { top: 66px; left: 12px; right: 12px;}`
+（is-casting / is-result 同）
+—— 66px 是按无安全区的顶栏高度量的；顶栏加了安全区后标签页会滑到顶栏下面。
+若当前主题里该元素不在定位流中，top 不生效，无副作用。 */
+.dayan-shell.is-entrance nav.dayan-tabs,
+.dayan-shell.is-casting nav.dayan-tabs,
+.dayan-shell.is-result nav.dayan-tabs {
+top: calc(66px + env(safe-area-inset-top, 0px));
+}
+
+/* 长串兜底：肇事形态是解读正文/断语里出现的无空格长串（英文术语、连续标点串），
+`.workflow-message-body { white-space: pre-wrap;}` 等规则只保证普通文本换行，
+长串仍会把气泡撑出屏幕。只加断行许可，不动字号行高。 */
+.workflow-message-body,
+.workflow-report-content,
+.bazi-plain-report-content,
+.follow-bubble div,
+.thread-body p,
+.three-pass-statement strong {
+overflow-wrap: anywhere;
+}
+/* 图片/画布兜底：防止个别固定像素宽度的图片把滚动容器撑出横向滚动。 */
+.workspace-scroll img,
+.workspace-scroll video {
+max-width: 100%;
+}
+}
+
+/* ================= 触控（粗指针设备） ================= */
+@media (pointer: coarse) {
+/* iOS 输入缩放：WKWebView/Safari 在聚焦的输入控件字号 < 16px 时会自动放大
+页面且不恢复。肇事例：assets/index-*.css
+`.daliuren-workflow-panel input, select, textarea { font-size: 13px;}`、
+`.daliuren-follow-composer input { font-size: 13px;}`，其余表单控件多为 13–14px。
+统一抬到 16px 只改字号，不动布局尺寸。 */
+.shell input,
+.shell select,
+.shell textarea {
+font-size: 16px!important;
+max-width: 100%;
+}
+
+/* 触控目标：肇事规则 assets/index-*.css
+`.thread-collapse > summary { min-height: 24px;}`
+—— 「过三关 / 报告 / 追问记录」三个阶段的展开条只有 24px 高，手指点不准。
+其余主要按钮（顶栏操作、按钮行、追问发送）一并抬到 40–44px。 */
+.thread-collapse > summary {
+min-height: 44px;
+}
+.topbar-actions button,
+.button-row button,
+.command-row button {
+min-height: 40px;
+}
+.bazi-follow-composer button,
+.liuyao-follow-composer button,
+.daliuren-follow-composer button {
+min-height: 44px;
+}
+}

@@ -1,0 +1,76 @@
+/* Jun易·源 mobile performance overrides (stage: tab-switch jank fix)
+ * Loaded last from index.html. Only applies to small screens / coarse pointers,
+ * so the desktop-class rendering on wide windows is untouched.
+ * Rationale (see PERF.md): the app paints full-viewport translucent panels with
+ * backdrop-filter blur (up to 28px) over a 2560x1440 background photo, and runs
+ * 51 infinite decorative animations. On WKWebView both force full-viewport
+ * repaints on every page switch. These overrides remove the two most expensive
+ * effects on phones while keeping layout, colors and imagery intact.
+ * Functional animations (loading spinner .spin, thinking/streaming indicators)
+ * are deliberately NOT touched.
+ */
+@media (max-width: 900px), (pointer: coarse) {
+  /* 1) Kill backdrop blur everywhere in the app shell and dialogs.
+        Panels keep their rgba() background colors, so the design stays
+        translucent; only the expensive live blur of the backdrop goes away. */
+  .shell *,
+  .shell,
+  .account-dialog-backdrop,
+  .jiji-modal-backdrop,
+  [class*="backdrop"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* 2) Stop the always-on decorative ambient animations (hero realms, blooms,
+        clouds, halos, painting strokes/threads, rotating plates/orbits).
+        These are pure decoration; functional feedback animations are kept. */
+  .legacy-hero-visual::after,
+  .legacy-fire-realm,
+  .legacy-water-realm,
+  .legacy-meeting-line,
+  .legacy-bloom-plume--water,
+  .legacy-bloom-plume--fire,
+  .legacy-bloom-rays--water,
+  .legacy-bloom-rays--fire,
+  .legacy-bloom-impact,
+  .legacy-cloud-bank,
+  .legacy-system-sigil,
+  .legacy-sparks i,
+  .legacy-front-mist,
+  .jiji-painting-halo,
+  .painting-water-stroke,
+  .painting-fire-stroke,
+  .painting-water-thread,
+  .painting-water-thread-secondary,
+  .painting-fire-thread,
+  .painting-fire-thread-secondary,
+  .painting-ink-mist,
+  .painting-core,
+  .painting-core-orbit,
+  .painting-core-orbit-secondary,
+  .painting-core-spiral,
+  .painting-core-liquid,
+  .painting-hexagram,
+  .painting-flow-beads circle,
+  .painting-sparks circle,
+  .dashboard-orbit-ring,
+  .dashboard-hero::after,
+  .dashboard-orbit::after,
+  .shell .bazi-orbit,
+  .shell .system-hero-art::before,
+  .shell .bazi-celestial-map::before,
+  .shell .bazi-element-flow,
+  .shell .daliuren-plate-stage::before,
+  .shell .daliuren-plate-ring--heaven,
+  .shell .liuyao-question-beam {
+    animation: none !important;
+    filter: none !important;
+  }
+
+  /* 3) Cheaper shadows on the bottom tab bar / top bar: one flat shadow
+        instead of stacked soft shadows (visual difference is minimal). */
+  .shell .topbar {
+    box-shadow: 0 1px 0 rgba(60, 48, 20, 0.12) !important;
+  }
+}

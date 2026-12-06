@@ -91,6 +91,15 @@
   window.__jijiAuthorizedState = authorizedAuthState;
   window.__jijiLicenseStatus = localLicenseStatus;
 
+  // ---------- 移动端布局适配样式（运行时注入，保证在所有内置样式之后加载） ----------
+  try {
+    var adaptLink = document.createElement("link");
+    adaptLink.rel = "stylesheet";
+    adaptLink.href = "./runtime/mobile-adapt.css";
+    adaptLink.setAttribute("data-junyi-mobile-adapt", "1");
+    document.head.appendChild(adaptLink);
+  } catch (error) { /* 样式注入失败不影响应用功能 */ }
+
   // ---------- 正式报告进度（本地回调版 onFormalProgress） ----------
   var progressSubscribers = new Set();
   function onFormalProgress(callback) {
@@ -249,31 +258,190 @@
   }
 
   // ---------- AI 请求（kldai 中转；请求体保持原版形态：model + temperature + messages） ----------
+  // 传输层（v3 修复）：WKWebView 里 fetch 跨域请求会先发 CORS 预检，中转未放行时
+  // 请求在传输层直接失败，WKWebView 只抛一个 TypeError: Load failed（真机实测
+  // 「过三关未成功：Load failed」）。Capacitor 原生 HTTP 走 URLSession，不经过
+  // WebView 网络栈、没有预检这一步，可以绕开。本项目的 www 没有打包
+  // @capacitor/core 的 JS，window.Capacitor 由原生运行时在页面加载前注入；
+  // CapacitorHttp 是 @capacitor/ios 自带的核心插件，注入桥会为它生成
+  // Capacitor.Plugins.CapacitorHttp 代理，也可经 Capacitor.nativePromise 直调。
+  // 优先顺序：Plugins 代理 → nativePromise →（插件未注册时）回落 fetch。
+  // 普通浏览器（无 Capacitor）始终走 fetch，行为与之前一致。
+  function resolveNativeHttpRequest() {
+    var cap = typeof window !== "undefined" ? window.Capacitor : null;
+    if (!cap) return null;
+    try {
+      if (typeof cap.isNativePlatform === "function" && !cap.isNativePlatform()) return null;
+      if (typeof cap.getPlatform === "function" && cap.getPlatform() === "web") return null;
+    } catch (error) { /* 平台判定异常时继续按桥存在处理 */ }
+    var plugin = cap.Plugins && cap.Plugins.CapacitorHttp;
+    if (plugin && typeof plugin.request === "function") {
+      return function (options) { return plugin.request(options); };
+    }
+    if (typeof cap.nativePromise === "function") {
+      return function (options) { return cap.nativePromise("CapacitorHttp", "request", options); };
+    }
+    return null;
+  }
+
+  function isPluginMissingError(error) {
+    var raw = error instanceof Error ? error.message : String(error != null ? error : "");
+    return /not implemented|plugin is not|missing plugin|not available on/i.test(raw);
+  }
+
+  // 把传输层失败翻译成界面能看懂的错误：超时与连接失败分开说明，并保留原始信息。
+  // 文案里保留 timeout / network 英文词，是为了让上层 isRetriableAiError 的重试
+  // 判定继续命中（它按这些词判断可重试）。
+  function describeTransportError(error, viaNative) {
+    var raw = error instanceof Error ? error.message : String(error != null ? error : "");
+    if ((error && (error.name === "TimeoutError" || error.name === "AbortError")) || /timeout|timed out/i.test(raw)) {
+      return new Error("中转请求超时（timeout）：等待超过设定时限仍未返回，可稍后重试或检查中转站状态。" + (raw ? "原始信息：" + raw : ""));
+    }
+    return new Error("网络请求失败（network" + (viaNative ? "，原生通道" : "") + "）：无法完成与中转服务的连接，请检查网络与中转地址。" + (raw ? "原始信息：" + raw : ""));
+  }
+
+  function bodySnippet(data) {
+    var text = "";
+    if (typeof data === "string") text = data;
+    else if (data != null) {
+      try { text = JSON.stringify(data); } catch (error) { text = String(data); }
+    }
+    return text.slice(0, 200);
+  }
+
+  function relayHttpError(status, data) {
+    var details = bodySnippet(data);
+    return new Error(`中转 API 请求失败 (${status})${details ? `: ${details}` : ""}`);
+  }
+
+  // 统一的一次 HTTP 往返，返回 { status, data, viaNative }：
+  // data 在能解析成 JSON 时是对象，否则是原文字符串（request.rawText 时不解析）。
+  // 原生通道的超时：CapacitorHttp 的 connectTimeout / readTimeout 单位是毫秒，
+  // 但 readTimeout 是「两次收到数据之间」的空闲超时、不是总时限，所以另加一个
+  // JS 看门狗在 timeoutMs 到点时先行报错，保证与 fetch 的 AbortSignal.timeout
+  // 总时限语义一致。注意：原生请求本身无法取消，看门狗触发后它可能在后台跑完，
+  // 结果会被直接丢弃。
+  async function relayHttpRequest(request) {
+    var timeoutMs = Math.max(1000, request.timeoutMs || 15000);
+    var nativeRequest = resolveNativeHttpRequest();
+    if (nativeRequest) {
+      try {
+        var nativePromise = nativeRequest({
+          url: request.url,
+          method: request.method || "GET",
+          headers: request.headers || {},
+          data: request.data,
+          responseType: "text",
+          connectTimeout: Math.min(timeoutMs, 60000),
+          readTimeout: timeoutMs
+        });
+        if (nativePromise && typeof nativePromise.catch === "function") {
+          nativePromise.catch(function () { /* 看门狗先触发时吞掉迟到的拒绝，避免未处理 rejection */ });
+        }
+        var raced = await Promise.race([
+          nativePromise,
+          new Promise(function (_resolve, reject) {
+            setTimeout(function () {
+              var err = new Error("CapacitorHttp 请求超过 " + timeoutMs + "ms 未返回");
+              err.name = "TimeoutError";
+              reject(err);
+            }, timeoutMs);
+          })
+        ]);
+        var nativeData = raced.data;
+        if (typeof nativeData === "string" && !request.rawText) {
+          var trimmedNative = nativeData.trim();
+          if (trimmedNative) {
+            try { nativeData = JSON.parse(trimmedNative); } catch (error) { /* 非 JSON 响应保留原文 */ }
+          }
+        }
+        return { status: raced.status, data: nativeData, viaNative: true };
+      } catch (error) {
+        if (!isPluginMissingError(error)) throw describeTransportError(error, true);
+        // 原生插件未注册（理论上不应发生）：落回 fetch，不让用户卡死。
+      }
+    }
+    var response;
+    try {
+      response = await fetch(request.url, {
+        method: request.method || "GET",
+        headers: request.headers || {},
+        body: request.data != null ? JSON.stringify(request.data) : void 0,
+        signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(timeoutMs) : void 0
+      });
+    } catch (error) {
+      throw describeTransportError(error, false);
+    }
+    var text = await response.text().catch(function () { return ""; });
+    var data = text;
+    if (!request.rawText && text && text.trim()) {
+      try { data = JSON.parse(text); } catch (error) { /* 非 JSON 响应保留原文 */ }
+    }
+    return { status: response.status, data: data, viaNative: false };
+  }
+
+  // 原生通道没有流式响应：整包 SSE 文本到手后按与 readOpenAiSseStream 完全相同
+  // 的规则离线解析（事件切分、data 行拼接、[DONE]、error 透传、usage 收集、
+  // delta 累积回调、空内容报错），快照回调会在解析时一次性补发，语义等价。
+  function parseSseText(text, onContent) {
+    var content = "";
+    var usage;
+    var done = false;
+    var processEvent = function (eventText) {
+      var data = eventText.split(/\r?\n/).filter(function (line) { return line.indexOf("data:") === 0; }).map(function (line) { return line.slice(5).trimStart(); }).join("\n").trim();
+      if (!data) return;
+      if (data === "[DONE]") { done = true; return; }
+      var payload;
+      try {
+        payload = JSON.parse(data);
+      } catch (error) {
+        throw new Error("中转返回了无效的流式响应。");
+      }
+      if (payload.error && payload.error.message) throw new Error(payload.error.message);
+      if (payload.usage !== void 0) usage = payload.usage;
+      var delta = payload.choices && payload.choices[0] && payload.choices[0].delta && payload.choices[0].delta.content;
+      if (typeof delta === "string" && delta) {
+        content += delta;
+        if (typeof onContent === "function") onContent(content);
+      }
+    };
+    var events = String(text != null ? text : "").split(/\r?\n\r?\n/);
+    for (var i = 0; i < events.length; i++) {
+      processEvent(events[i]);
+      if (done) break;
+    }
+    if (!content.trim()) throw new Error("中转 API 返回了空内容。");
+    return { content: content, usage: usage };
+  }
+
   async function requestRelayCompletionOnce(settings, messages, timeoutMs) {
     var userApiKey = settings.apiKey && settings.apiKey.trim();
     if (!userApiKey) {
       throw new Error("尚未配置中转 API Key。请打开“AI 设置”，填写并保存自己的 Key 后再试。");
     }
     var baseUrl = (settings.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, "");
-    var response = await fetch(baseUrl + "/chat/completions", {
+    var result = await relayHttpRequest({
+      url: baseUrl + "/chat/completions",
       method: "POST",
       headers: {
         Authorization: `Bearer ${userApiKey}`,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
+      data: {
         model: settings.model || DEFAULT_MODEL,
         temperature: 0,
         messages: messages
-      }),
-      signal: AbortSignal.timeout(timeoutMs)
+      },
+      timeoutMs: timeoutMs
     });
-    if (!response.ok) {
-      var details = await response.text().catch(function () { return ""; });
-      throw new Error(`中转 API 请求失败 (${response.status})${details ? `: ${details.slice(0, 300)}` : ""}`);
+    if (result.status < 200 || result.status >= 300) {
+      throw relayHttpError(result.status, result.data);
     }
-    var payload = await response.json();
-    var content = payload.choices && payload.choices[0] && payload.choices[0].message && payload.choices[0].message.content;
+    var payload = result.data;
+    if (typeof payload === "string") {
+      try { payload = JSON.parse(payload); } catch (error) { payload = null; }
+    }
+    var content = payload && payload.choices && payload.choices[0] && payload.choices[0].message && payload.choices[0].message.content;
     if (typeof content === "string" && content.trim()) {
       return { content: content, usage: payload.usage != null ? payload.usage : null };
     }
@@ -286,24 +454,61 @@
       throw new Error("尚未配置中转 API Key。请打开“AI 设置”，填写并保存自己的 Key 后再试。");
     }
     var baseUrl = (settings.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, "");
-    var response = await fetch(baseUrl + "/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${userApiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: settings.model || DEFAULT_MODEL,
-        temperature: 0,
-        stream: true,
-        stream_options: { include_usage: true },
-        messages: messages
-      }),
-      signal: AbortSignal.timeout(timeoutMs)
-    });
+    var requestBody = {
+      model: settings.model || DEFAULT_MODEL,
+      temperature: 0,
+      stream: true,
+      stream_options: { include_usage: true },
+      messages: messages
+    };
+    if (resolveNativeHttpRequest()) {
+      // 原生通道：请求体与 fetch 路径逐字一致（仍带 stream:true），但响应是整包
+      // 返回的 SSE 文本，到手后离线解析；个别中转对非流式客户端会直接回普通
+      // JSON 补全，这里也兼容（解析出 content 后补发一次快照）。
+      var nativeResult = await relayHttpRequest({
+        url: baseUrl + "/chat/completions",
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${userApiKey}`,
+          "Content-Type": "application/json"
+        },
+        data: requestBody,
+        timeoutMs: timeoutMs,
+        rawText: true
+      });
+      if (nativeResult.status < 200 || nativeResult.status >= 300) {
+        throw relayHttpError(nativeResult.status, nativeResult.data);
+      }
+      var nativeText = typeof nativeResult.data === "string" ? nativeResult.data : JSON.stringify(nativeResult.data != null ? nativeResult.data : "");
+      if (nativeText.trim().indexOf("{") === 0) {
+        try {
+          var jsonPayload = JSON.parse(nativeText);
+          var jsonContent = jsonPayload && jsonPayload.choices && jsonPayload.choices[0] && jsonPayload.choices[0].message && jsonPayload.choices[0].message.content;
+          if (typeof jsonContent === "string" && jsonContent.trim()) {
+            if (typeof onSnapshot === "function") onSnapshot(jsonContent);
+            return { content: jsonContent, usage: jsonPayload.usage != null ? jsonPayload.usage : null };
+          }
+        } catch (error) { /* 不是 JSON 补全则按 SSE 文本继续解析 */ }
+      }
+      return parseSseText(nativeText, onSnapshot);
+    }
+    var response;
+    try {
+      response = await fetch(baseUrl + "/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${userApiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(requestBody),
+        signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(timeoutMs) : void 0
+      });
+    } catch (error) {
+      throw describeTransportError(error, false);
+    }
     if (!response.ok) {
       var details = await response.text().catch(function () { return ""; });
-      throw new Error(`中转 API 请求失败 (${response.status})${details ? `: ${details.slice(0, 300)}` : ""}`);
+      throw relayHttpError(response.status, details);
     }
     if (!response.body) throw new Error("中转 API 返回了空的流式响应。");
     return readOpenAiSseStream(response.body, onSnapshot);
@@ -9166,16 +9371,22 @@ function makeExcerpt(content, terms, maxLen) {
     var model = String((input && input.model) || stored.model || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
     var baseUrl = String((input && input.baseUrl) || stored.baseUrl || DEFAULT_BASE_URL).trim().replace(/\/+$/, "") || DEFAULT_BASE_URL;
     if (!apiKey) throw new Error("请先填写中转 API Key。");
-    var response = await fetch(baseUrl + "/models", {
+    var result = await relayHttpRequest({
+      url: baseUrl + "/models",
+      method: "GET",
       headers: { Authorization: `Bearer ${apiKey}` },
-      signal: AbortSignal.timeout(15000)
+      timeoutMs: 15000
     });
-    if (!response.ok) {
-      if (response.status === 401 || response.status === 403) throw new Error("Key 验证失败，请确认复制完整且账号余额可用。");
-      throw new Error(`中转连接失败（${response.status}），请稍后重试。`);
+    if (result.status < 200 || result.status >= 300) {
+      if (result.status === 401 || result.status === 403) throw new Error("Key 验证失败，请确认复制完整且账号余额可用。");
+      var details = bodySnippet(result.data);
+      throw new Error(`中转连接失败（${result.status}）${details ? `: ${details}` : ""}，请稍后重试。`);
     }
-    var payload = await response.json();
-    var models = Array.isArray(payload.data) ? payload.data.map(function (item) { return item && item.id; }).filter(Boolean) : [];
+    var payload = result.data;
+    if (typeof payload === "string") {
+      try { payload = JSON.parse(payload); } catch (error) { payload = {}; }
+    }
+    var models = Array.isArray(payload && payload.data) ? payload.data.map(function (item) { return item && item.id; }).filter(Boolean) : [];
     if (models.length > 0 && models.indexOf(model) < 0) {
       throw new Error(`当前中转账号暂未开放模型 ${model}。请在中转站确认模型权限，或在 AI 设置中更换模型名。`);
     }
