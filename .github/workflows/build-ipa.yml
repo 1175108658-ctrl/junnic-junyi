@@ -32,7 +32,7 @@ jobs:
       - name: Force iOS display name
         shell: bash
         run: |
-          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName JunYiYuan" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string JunYiYuan" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName junnic-yi" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string junnic-yi" ios/App/App/Info.plist
 
       - name: Build unsigned iOS app
         run: |
