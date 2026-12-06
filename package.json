@@ -1,0 +1,1 @@
+{"dependencies":{"@capacitor/core":"^7.0.0","@capacitor/ios":"^7.0.0"},"description":"Jun易·源 iPhone app shell (Capacitor) for the Jun易·源 mobile web bundle.","devDependencies":{"@capacitor/assets":"^3.0.0","@capacitor/cli":"^7.0.0"},"name":"junyi","private":true,"scripts":{"open:ios":"npx cap open ios","sync":"npx cap sync","sync:ios":"npx cap sync ios"},"version":"1.0.0"}

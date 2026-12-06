@@ -1,0 +1,2088 @@
+/* Commercial UI layer. Loaded after the stable runtime bundle to keep the legacy stylesheet reversible. */
+
+.shell.visual-suzhang.theme-light {
+  --j-bg: #eef1ed;
+  --j-bg-deep: #e6ebe7;
+  --j-surface: #fbfcfa;
+  --j-surface-2: #f4f7f4;
+  --j-surface-3: #e9efeb;
+  --j-text: #18211f;
+  --j-muted: #66726d;
+  --j-faint: #8a9690;
+  --j-border: rgba(24, 58, 51, 0.13);
+  --j-border-strong: rgba(24, 84, 76, 0.28);
+  --j-water: #176f73;
+  --j-water-bright: #248b8d;
+  --j-fire: #b44838;
+  --j-fire-bright: #cf604c;
+  --j-gold: #a67c32;
+  --j-success: #267a58;
+  --j-warning: #a66d23;
+  --j-danger: #b4473b;
+  --j-shadow: 0 14px 38px rgba(31, 49, 43, 0.09);
+  --bg: var(--j-bg);
+  --bg-2: var(--j-bg-deep);
+  --surface: var(--j-surface);
+  --surface-2: var(--j-surface-2);
+  --surface-3: var(--j-surface-3);
+  --surface-soft: var(--j-surface-2);
+  --surface-raised: var(--j-surface);
+  --text: var(--j-text);
+  --text-2: var(--j-muted);
+  --text-3: var(--j-faint);
+  --muted: var(--j-muted);
+  --faint: var(--j-faint);
+  --line: var(--j-border);
+  --line-soft: rgba(24, 58, 51, 0.07);
+  --border: var(--j-border);
+  --border-2: var(--j-border-strong);
+  --accent: var(--j-water);
+  --accent-2: var(--j-water-bright);
+  --accent-soft: rgba(23, 111, 115, 0.1);
+  --accent-strong: var(--j-water-bright);
+  --gold: var(--j-gold);
+  --gold-soft: rgba(166, 124, 50, 0.1);
+  --gold-border: rgba(166, 124, 50, 0.3);
+  --success: var(--j-success);
+  --warn: var(--j-warning);
+  --danger: var(--j-danger);
+}
+
+.shell.visual-suzhang.theme-dark {
+  --j-bg: #0c1212;
+  --j-bg-deep: #080d0d;
+  --j-surface: #121b1a;
+  --j-surface-2: #172321;
+  --j-surface-3: #1d2b28;
+  --j-text: #e8eeea;
+  --j-muted: #a4b1ab;
+  --j-faint: #718079;
+  --j-border: rgba(171, 206, 194, 0.12);
+  --j-border-strong: rgba(102, 184, 176, 0.28);
+  --j-water: #55a9aa;
+  --j-water-bright: #76c2bf;
+  --j-fire: #d16d58;
+  --j-fire-bright: #e58a70;
+  --j-gold: #c6a45c;
+  --j-success: #65b88d;
+  --j-warning: #d1a05a;
+  --j-danger: #d97667;
+  --wood: #6fbd82;
+  --fire: #e57c66;
+  --earth: #d2ad63;
+  --metal: #b5c0cf;
+  --water: #71adda;
+  --j-shadow: 0 18px 44px rgba(0, 0, 0, 0.3);
+  --bg: var(--j-bg);
+  --bg-2: var(--j-bg-deep);
+  --surface: var(--j-surface);
+  --surface-2: var(--j-surface-2);
+  --surface-3: var(--j-surface-3);
+  --surface-soft: var(--j-surface-2);
+  --surface-raised: var(--j-surface-3);
+  --text: var(--j-text);
+  --text-2: var(--j-muted);
+  --text-3: var(--j-faint);
+  --muted: var(--j-muted);
+  --faint: var(--j-faint);
+  --line: var(--j-border);
+  --line-soft: rgba(171, 206, 194, 0.07);
+  --border: var(--j-border);
+  --border-2: var(--j-border-strong);
+  --accent: var(--j-water);
+  --accent-2: var(--j-water-bright);
+  --accent-soft: rgba(85, 169, 170, 0.12);
+  --accent-strong: var(--j-water-bright);
+  --gold: var(--j-gold);
+  --gold-soft: rgba(198, 164, 92, 0.12);
+  --gold-border: rgba(198, 164, 92, 0.3);
+  --success: var(--j-success);
+  --warn: var(--j-warning);
+  --danger: var(--j-danger);
+}
+
+.shell.visual-suzhang {
+  --font: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-display: "STSong", "Songti SC", "SimSun", serif;
+  --radius: 6px;
+  --r: 6px;
+  --r-lg: 8px;
+  --r-xl: 8px;
+  color: var(--j-text);
+  background: var(--j-bg);
+}
+
+.shell.visual-suzhang,
+.shell.visual-suzhang .workspace,
+.shell.visual-suzhang .workspace-scroll,
+.shell.visual-suzhang .dashboard-home {
+  background-color: var(--j-bg);
+  color: var(--j-text);
+}
+
+.shell.visual-suzhang .workspace-scroll[hidden] {
+  display: none !important;
+}
+
+.shell.visual-suzhang .workspace {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100vh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.shell.visual-suzhang .topbar {
+  flex: 0 0 72px !important;
+}
+
+.shell.visual-suzhang .workspace-scroll:not([hidden]) {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.shell.visual-suzhang h1,
+.shell.visual-suzhang h2,
+.shell.visual-suzhang h3,
+.shell.visual-suzhang .brand strong,
+.shell.visual-suzhang .system-hero-content h2,
+.shell.visual-suzhang .daliuren-board-title {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}
+
+.shell.visual-suzhang .sidebar {
+  background: #0d1715;
+  border-right: 1px solid rgba(102, 184, 176, 0.14);
+  box-shadow: none;
+}
+
+.shell.visual-suzhang.theme-dark .sidebar {
+  background: #080e0d;
+}
+
+.shell.visual-suzhang .brand {
+  min-height: 72px;
+  padding: 16px 16px 14px;
+  border-bottom-color: rgba(173, 204, 192, 0.11);
+}
+
+.shell.visual-suzhang .brand-mark-image {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.24);
+}
+
+.shell.visual-suzhang .brand strong {
+  color: #f4f0dc;
+  font-size: 15px;
+}
+
+.shell.visual-suzhang .brand small,
+.shell.visual-suzhang .nav-section > span {
+  color: #81948c;
+}
+
+.shell.visual-suzhang nav button {
+  color: #aab9b2;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.shell.visual-suzhang nav button:hover:not(.active) {
+  color: #edf3ef;
+  background: rgba(85, 169, 170, 0.08);
+  border-color: rgba(85, 169, 170, 0.12);
+}
+
+.shell.visual-suzhang nav button.active {
+  color: #f5f1df;
+  background: rgba(85, 169, 170, 0.15);
+  border-color: rgba(198, 164, 92, 0.26);
+  box-shadow: inset 3px 0 0 var(--j-water), inset 5px 0 0 rgba(180, 72, 56, 0.7);
+}
+
+.shell.visual-suzhang .topbar {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 14px !important;
+  min-height: 72px;
+  padding: 11px 22px;
+  background: color-mix(in srgb, var(--j-surface) 92%, transparent);
+  border-bottom: 1px solid var(--j-border);
+  box-shadow: none;
+  backdrop-filter: blur(14px);
+}
+
+.shell.visual-suzhang .topbar::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--j-water), transparent 36%, transparent 64%, var(--j-fire));
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.shell.visual-suzhang .topbar h1 {
+  color: var(--j-text);
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.shell.visual-suzhang .topbar p {
+  max-width: 690px;
+  color: var(--j-muted);
+  font-size: 12.5px;
+}
+
+.shell.visual-suzhang .topbar-actions {
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  width: auto !important;
+  height: auto !important;
+  gap: 8px;
+}
+
+.jiji-theme-toggle {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--j-border-strong) !important;
+  border-radius: 50% !important;
+  color: var(--j-water) !important;
+  background: var(--j-surface-2) !important;
+  box-shadow: none !important;
+}
+
+.jiji-theme-toggle:hover {
+  color: var(--j-fire) !important;
+  border-color: color-mix(in srgb, var(--j-fire) 45%, var(--j-border)) !important;
+  transform: rotate(8deg);
+}
+
+.jiji-theme-toggle__icon {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.shell.visual-suzhang .account-entry {
+  min-height: 46px;
+  width: min(280px, 25vw) !important;
+  min-width: 0 !important;
+  height: 48px !important;
+  border: 1px solid var(--j-border-strong);
+  border-radius: 6px;
+  background: var(--j-surface-2);
+  color: var(--j-text);
+  box-shadow: none;
+}
+
+.shell.visual-suzhang .account-entry:hover {
+  background: var(--j-surface-3);
+  border-color: color-mix(in srgb, var(--j-water) 50%, var(--j-border));
+  transform: none;
+}
+
+.shell.visual-suzhang .topbar-actions > .primary {
+  position: static !important;
+  flex: 0 0 auto !important;
+  min-width: 96px;
+  height: 38px;
+}
+
+.shell.visual-suzhang .account-entry-copy strong {
+  color: var(--j-text);
+}
+
+.shell.visual-suzhang .account-entry-copy small {
+  color: var(--j-muted);
+}
+
+.shell.visual-suzhang .primary,
+.shell.visual-suzhang button.primary {
+  color: #f7fbf8 !important;
+  background: var(--j-water) !important;
+  border: 1px solid color-mix(in srgb, var(--j-water) 75%, #062c2c) !important;
+  border-left: 3px solid var(--j-fire) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 7px 18px rgba(23, 111, 115, 0.16) !important;
+  filter: none !important;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.shell.visual-suzhang .primary:hover:not(:disabled),
+.shell.visual-suzhang button.primary:hover:not(:disabled) {
+  background: var(--j-water-bright) !important;
+  border-color: var(--j-water-bright) !important;
+  border-left-color: var(--j-fire-bright) !important;
+  box-shadow: 0 9px 22px rgba(23, 111, 115, 0.22) !important;
+  transform: translateY(-1px);
+}
+
+.shell.visual-suzhang button:not(.primary):not(.jiji-theme-toggle):not(.active) {
+  color: var(--j-text);
+}
+
+.shell.visual-suzhang button:disabled,
+.shell.visual-suzhang input:disabled,
+.shell.visual-suzhang select:disabled,
+.shell.visual-suzhang textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.2);
+}
+
+.shell.visual-suzhang input,
+.shell.visual-suzhang textarea,
+.shell.visual-suzhang select {
+  color: var(--j-text);
+  background: var(--j-surface);
+  border: 1px solid var(--j-border);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.shell.visual-suzhang input::placeholder,
+.shell.visual-suzhang textarea::placeholder {
+  color: var(--j-faint);
+}
+
+.shell.visual-suzhang input:focus,
+.shell.visual-suzhang textarea:focus,
+.shell.visual-suzhang select:focus {
+  border-color: var(--j-water);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--j-water) 14%, transparent);
+}
+
+.shell.visual-suzhang .panel,
+.shell.visual-suzhang .daliuren-panel,
+.shell.visual-suzhang .daliuren-ai,
+.shell.visual-suzhang .daliuren-main,
+.shell.visual-suzhang .divination-setup-panel,
+.shell.visual-suzhang .divination-main-panel,
+.shell.visual-suzhang .codex-chart-column,
+.shell.visual-suzhang .codex-ai-column {
+  background: var(--j-surface);
+  border-color: var(--j-border);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.shell.visual-suzhang .panel::before,
+.shell.visual-suzhang .daliuren-panel::before,
+.shell.visual-suzhang .divination-setup-panel::before,
+.shell.visual-suzhang .divination-main-panel::before,
+.shell.visual-suzhang .codex-chart-column::before,
+.shell.visual-suzhang .codex-ai-column::before {
+  height: 2px;
+  background: linear-gradient(90deg, var(--j-water), transparent 46%, var(--j-fire));
+  opacity: 0.58;
+}
+
+.shell.visual-suzhang .notice,
+.shell.visual-suzhang .workflow-empty {
+  color: var(--j-muted);
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+  border-radius: 6px;
+}
+
+.shell.visual-suzhang .notice.mini {
+  border-left: 3px solid var(--j-gold);
+}
+
+.shell.visual-suzhang .eyebrow,
+.shell.visual-suzhang .daliuren-panel-title,
+.shell.visual-suzhang .daliuren-table-head {
+  color: var(--j-gold);
+}
+
+/* Home and three-system hero */
+.shell.visual-suzhang .dashboard-home {
+  padding: 18px 22px 34px;
+}
+
+.shell.visual-suzhang .dashboard-hero {
+  position: relative;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.shell.visual-suzhang .system-hero-scroll {
+  gap: 12px;
+  padding: 0 0 8px;
+  scrollbar-color: color-mix(in srgb, var(--j-water) 55%, transparent) transparent;
+}
+
+.shell.visual-suzhang .system-hero-panel {
+  min-height: 548px;
+  border: 1px solid rgba(210, 223, 216, 0.14);
+  border-radius: 8px;
+  box-shadow: 0 22px 44px rgba(6, 18, 15, 0.2);
+}
+
+.shell.visual-suzhang.theme-light .system-hero-panel--bazi,
+.shell.visual-suzhang.theme-dark .system-hero-panel--bazi {
+  background-color: #192320;
+}
+
+.shell.visual-suzhang.theme-light .system-hero-panel--liuyao,
+.shell.visual-suzhang.theme-dark .system-hero-panel--liuyao {
+  background-color: #24201c;
+}
+
+.shell.visual-suzhang.theme-light .system-hero-panel--daliuren,
+.shell.visual-suzhang.theme-dark .system-hero-panel--daliuren {
+  background-color: #172126;
+}
+
+.shell.visual-suzhang .system-hero-panel::after {
+  opacity: 0.22;
+}
+
+.shell.visual-suzhang .system-hero-content {
+  color: #f1f0e7;
+}
+
+.shell.visual-suzhang .system-hero-content h2 {
+  color: #f7f3e6;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.24);
+}
+
+.shell.visual-suzhang .system-hero-content p {
+  color: #ccd5cf;
+}
+
+.shell.visual-suzhang .system-hero-tags span,
+.shell.visual-suzhang .system-hero-count,
+.shell.visual-suzhang .system-hero-actions button:not(.primary) {
+  color: #e4e7df;
+  background: rgba(243, 246, 240, 0.08);
+  border-color: rgba(243, 246, 240, 0.18);
+}
+
+.jiji-hero-pagination {
+  position: absolute;
+  right: 22px;
+  bottom: 28px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgba(236, 240, 233, 0.18);
+  border-radius: 6px;
+  background: rgba(8, 17, 15, 0.66);
+  backdrop-filter: blur(12px);
+}
+
+.jiji-hero-pagination button {
+  min-width: 48px;
+  height: 30px;
+  padding: 0 10px;
+  color: #aebcb5 !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  font-size: 12px;
+}
+
+.jiji-hero-pagination button.active {
+  color: #f7f3e5 !important;
+  background: var(--j-water) !important;
+  box-shadow: inset 2px 0 0 var(--j-fire);
+}
+
+.shell.visual-suzhang .dashboard-account,
+.shell.visual-suzhang .workflow-band,
+.shell.visual-suzhang .dashboard-start,
+.shell.visual-suzhang .library-health,
+.shell.visual-suzhang .stat,
+.shell.visual-suzhang .module-button,
+.shell.visual-suzhang .health-metrics article {
+  color: var(--j-text);
+  background: var(--j-surface);
+  border-color: var(--j-border);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.shell.visual-suzhang .dashboard-account {
+  border-left: 3px solid var(--j-water);
+}
+
+.shell.visual-suzhang .dashboard-account-facts > div,
+.shell.visual-suzhang .health-metrics article {
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+}
+
+/* Setup screens */
+.shell.visual-suzhang .divination-workbench {
+  --dw-bg: var(--j-bg);
+  --dw-surface: var(--j-surface);
+  --dw-surface-2: var(--j-surface-2);
+  --dw-border: var(--j-border);
+  --dw-border-2: var(--j-border-strong);
+  --dw-text: var(--j-text);
+  --dw-muted: var(--j-muted);
+  --dw-faint: var(--j-faint);
+  --dw-accent: var(--j-water);
+  --dw-gold: var(--j-gold);
+  --dw-gold-2: var(--j-gold);
+  --dw-radius: 6px;
+  color: var(--j-text);
+  background: transparent;
+  border-color: transparent;
+}
+
+.shell.visual-suzhang .panel-grid.wide-left.setup-only,
+.shell.visual-suzhang .panel-grid.wide-left.setup-only--bazi,
+.shell.visual-suzhang .panel-grid.wide-left.setup-only--liuyao {
+  display: block !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 4px 22px 24px !important;
+  overflow: auto !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.shell.visual-suzhang .setup-only--bazi .divination-setup-panel,
+.shell.visual-suzhang .setup-only--liuyao .divination-setup-panel {
+  width: min(100%, 860px) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 auto !important;
+  padding: 20px !important;
+  overflow: visible !important;
+  box-shadow: var(--j-shadow) !important;
+}
+
+.shell.visual-suzhang .setup-only--bazi .divination-main-panel,
+.shell.visual-suzhang .setup-only--bazi .codex-ai-column,
+.shell.visual-suzhang .setup-only--bazi .codex-chart-column,
+.shell.visual-suzhang .setup-only--bazi .workbench-resizer,
+.shell.visual-suzhang .setup-only--liuyao .divination-main-panel,
+.shell.visual-suzhang .setup-only--liuyao .codex-ai-column,
+.shell.visual-suzhang .setup-only--liuyao .codex-chart-column,
+.shell.visual-suzhang .setup-only--liuyao .workbench-resizer {
+  display: none !important;
+}
+
+.shell.visual-suzhang .setup-only--bazi .form-grid,
+.shell.visual-suzhang .setup-only--liuyao .form-grid {
+  gap: 13px 16px;
+}
+
+.shell.visual-suzhang .setup-only--bazi label,
+.shell.visual-suzhang .setup-only--liuyao label,
+.shell.visual-suzhang .daliuren-setup label {
+  color: var(--j-muted);
+}
+
+.shell.visual-suzhang .liuyao-manual-editor {
+  gap: 6px;
+  padding: 12px;
+  background-color: var(--j-surface-2);
+  border-color: var(--j-border);
+  border-radius: 6px;
+}
+
+.shell.visual-suzhang .liuyao-manual-row {
+  min-height: 48px;
+  padding: 5px 8px;
+  gap: 8px;
+}
+
+.shell.visual-suzhang .liuyao-line-button {
+  min-height: 34px;
+  background: var(--j-surface);
+  border-color: var(--j-border);
+}
+
+.shell.visual-suzhang .liuyao-moving-check {
+  min-height: 34px;
+  background: var(--j-surface);
+  border-color: var(--j-border);
+}
+
+/* Three-column workbenches */
+.shell.visual-suzhang .bazi-three-column,
+.shell.visual-suzhang .liuyao-three-column,
+.shell.visual-suzhang .daliuren-three-column {
+  gap: 8px;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 4px 12px 12px;
+}
+
+.shell.visual-suzhang .workspace-scroll:not([hidden]):has(> .bazi-three-column),
+.shell.visual-suzhang .workspace-scroll:not([hidden]):has(> .liuyao-three-column),
+.shell.visual-suzhang .workspace-scroll:not([hidden]):has(> .daliuren-three-column) {
+  overflow: hidden !important;
+}
+
+.shell.visual-suzhang .workbench-resizer {
+  color: var(--j-gold);
+  background: transparent;
+}
+
+.shell.visual-suzhang .workbench-resizer:hover {
+  background: color-mix(in srgb, var(--j-water) 10%, transparent);
+}
+
+.shell.visual-suzhang .flow-steps,
+.shell.visual-suzhang .detail-tabs {
+  padding: 3px;
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+}
+
+.shell.visual-suzhang .flow-steps span,
+.shell.visual-suzhang .detail-tabs button {
+  min-height: 30px;
+  color: var(--j-muted);
+  background: transparent;
+  border-color: transparent;
+}
+
+.shell.visual-suzhang .flow-steps span.active,
+.shell.visual-suzhang .detail-tabs button.active {
+  color: var(--j-text);
+  background: var(--j-surface);
+  border-color: var(--j-border-strong);
+  box-shadow: inset 0 -2px 0 var(--j-water);
+}
+
+.shell.visual-suzhang .flow-steps span.done {
+  color: var(--j-success);
+}
+
+.shell.visual-suzhang .workflow-status {
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+}
+
+.shell.visual-suzhang .workflow-stage-track span.active {
+  color: var(--j-water);
+  border-color: color-mix(in srgb, var(--j-water) 42%, var(--j-border));
+  background: color-mix(in srgb, var(--j-water) 9%, transparent);
+}
+
+.shell.visual-suzhang .command-row {
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+}
+
+/* Dialogue, reports and follow-up */
+.shell.visual-suzhang .liuyao-dialogue-scroll,
+.shell.visual-suzhang .daliuren-ai-scroll,
+.shell.visual-suzhang .bazi-ai-scroll,
+.shell.visual-suzhang .workflow-messages {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.shell.visual-suzhang .liuyao-jump-rail button,
+.shell.visual-suzhang .panel .liuyao-jump-rail button:not(.primary):not(.tab-btn):not(.nav-btn) {
+  width: 14px !important;
+  min-width: 14px !important;
+  max-width: 14px !important;
+  height: 3px !important;
+  min-height: 3px !important;
+  max-height: 3px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  color: transparent !important;
+  background: color-mix(in srgb, var(--j-muted) 46%, transparent) !important;
+  box-shadow: none !important;
+  transition: width 140ms ease, background-color 140ms ease, transform 140ms ease !important;
+}
+
+.shell.visual-suzhang .liuyao-jump-rail button:hover,
+.shell.visual-suzhang .liuyao-jump-rail button:focus-visible {
+  width: 18px !important;
+  max-width: 18px !important;
+  background: var(--j-water-bright) !important;
+  transform: translateX(-2px);
+  outline: none !important;
+}
+
+.shell.visual-suzhang .liuyao-jump-rail button.active {
+  width: 18px !important;
+  max-width: 18px !important;
+  background: var(--j-gold) !important;
+  transform: translateX(-2px);
+}
+
+.shell.visual-suzhang .thread-speaker {
+  display: none !important;
+}
+
+.shell.visual-suzhang .liuyao-thread-card {
+  display: block !important;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.shell.visual-suzhang .liuyao-thread-card .thread-body,
+.shell.visual-suzhang .daliuren-workflow-panel,
+.shell.visual-suzhang .workflow-message {
+  color: var(--j-text);
+  background: var(--j-surface);
+  border: 1px solid var(--j-border);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.shell.visual-suzhang .liuyao-thread-card--user .thread-body {
+  border-left: 3px solid var(--j-water);
+}
+
+.shell.visual-suzhang .liuyao-thread-card--assistant .thread-body,
+.shell.visual-suzhang .daliuren-workflow-panel {
+  border-left: 3px solid var(--j-gold);
+}
+
+.shell.visual-suzhang .thread-head,
+.shell.visual-suzhang .workflow-message-head {
+  color: var(--j-text);
+  border-bottom-color: var(--j-border);
+}
+
+.shell.visual-suzhang .thread-head span,
+.shell.visual-suzhang .workflow-message-head span {
+  color: var(--j-muted);
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+}
+
+.shell.visual-suzhang .thread-collapse-body,
+.shell.visual-suzhang .workflow-message-body,
+.shell.visual-suzhang .ai-output {
+  color: var(--j-text) !important;
+  background: transparent !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.shell.visual-suzhang .workflow-message--user {
+  border-left: 3px solid var(--j-water);
+}
+
+.shell.visual-suzhang .workflow-message--assistant,
+.shell.visual-suzhang .workflow-message--draft {
+  border-left: 3px solid var(--j-gold);
+}
+
+.shell.visual-suzhang .workflow-progress-banner {
+  color: var(--j-text);
+  background: color-mix(in srgb, var(--j-water) 9%, var(--j-surface));
+  border-color: color-mix(in srgb, var(--j-water) 32%, var(--j-border));
+}
+
+.shell.visual-suzhang .workflow-progress-banner--error {
+  background: color-mix(in srgb, var(--j-danger) 10%, var(--j-surface));
+  border-color: color-mix(in srgb, var(--j-danger) 36%, var(--j-border));
+}
+
+.shell.visual-suzhang .liuyao-follow-composer,
+.shell.visual-suzhang .bazi-follow-composer,
+.shell.visual-suzhang .daliuren-follow-composer {
+  color: var(--j-text);
+  background: color-mix(in srgb, var(--j-surface) 94%, transparent);
+  border-color: var(--j-border);
+  box-shadow: 0 -10px 24px color-mix(in srgb, var(--j-bg) 72%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* Bazi plate */
+.shell.visual-suzhang .bazi-context-panel,
+.shell.visual-suzhang .bazi-context-scroll {
+  color: var(--j-text);
+  background: var(--j-surface);
+}
+
+.shell.visual-suzhang .pillar-column,
+.shell.visual-suzhang .bazi-context-panel article,
+.shell.visual-suzhang .da-yun-pill {
+  color: var(--j-text);
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+}
+
+.shell.visual-suzhang .da-yun-pill.active {
+  color: var(--j-text);
+  background: color-mix(in srgb, var(--j-water) 12%, var(--j-surface));
+  border-color: var(--j-water);
+}
+
+/* Liuyao plate: stable, non-overlapping two-column cards. */
+.shell.visual-suzhang .liuyao-context-panel,
+.shell.visual-suzhang .liuyao-board-shell {
+  color: var(--j-text);
+  background: var(--j-surface);
+}
+
+.shell.visual-suzhang .liuyao-context-head {
+  min-height: 50px;
+  border-bottom-color: var(--j-border);
+}
+
+.shell.visual-suzhang .liuyao-topline {
+  padding: 10px;
+  color: var(--j-text);
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+}
+
+.shell.visual-suzhang .liuyao-topline-row--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.shell.visual-suzhang .liuyao-topline-pair {
+  min-width: 0;
+  color: var(--j-muted);
+}
+
+.shell.visual-suzhang .liuyao-topline-pair strong {
+  color: var(--j-gold);
+}
+
+.shell.visual-suzhang.theme-dark .liuyao-ganzhi-line span {
+  color: var(--j-text) !important;
+}
+
+.shell.visual-suzhang .liuyao-board-grid {
+  gap: 7px;
+  padding: 10px;
+}
+
+.shell.visual-suzhang .liuyao-board-grid-head,
+.shell.visual-suzhang .liuyao-board-row {
+  display: grid !important;
+  grid-template-columns: 50px minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 7px !important;
+  align-items: stretch;
+}
+
+.shell.visual-suzhang .liuyao-board-grid-head {
+  padding: 0 2px 5px;
+  color: var(--j-muted);
+  border-bottom: 1px solid var(--j-border);
+}
+
+.shell.visual-suzhang .liuyao-board-grid-head span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell.visual-suzhang .liuyao-board-row {
+  min-height: 58px;
+}
+
+.shell.visual-suzhang .liuyao-board-row-label {
+  min-width: 0;
+  padding: 7px 4px;
+  color: var(--j-muted);
+  background: var(--j-surface-2);
+  border: 1px solid var(--j-border);
+  border-radius: 6px;
+}
+
+.shell.visual-suzhang .liuyao-board-row-label strong {
+  color: var(--j-text);
+}
+
+.shell.visual-suzhang .liuyao-board-card {
+  min-width: 0;
+  min-height: 58px;
+  padding: 6px !important;
+  overflow: hidden;
+  background: var(--j-surface-2);
+  border: 1px solid var(--j-border);
+  border-radius: 6px;
+}
+
+.shell.visual-suzhang .liuyao-board-card--main {
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--j-water) 58%, transparent);
+}
+
+.shell.visual-suzhang .liuyao-board-card--changed {
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--j-fire) 55%, transparent);
+}
+
+.shell.visual-suzhang .liuyao-board-card-main {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: minmax(28px, 0.8fr) minmax(28px, 0.8fr) minmax(32px, 0.9fr) !important;
+  grid-template-rows: 19px 24px !important;
+  gap: 2px 4px !important;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.shell.visual-suzhang .liuyao-board-card-main > span {
+  position: static !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+
+.shell.visual-suzhang .liuyao-board-spirit {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--j-muted);
+}
+
+.shell.visual-suzhang .liuyao-board-relation {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--j-text);
+  font-weight: 700;
+}
+
+.shell.visual-suzhang .liuyao-board-ganzhi {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--j-gold);
+}
+
+.shell.visual-suzhang .liuyao-board-role {
+  grid-column: 1;
+  grid-row: 2;
+  color: var(--j-fire);
+  font-weight: 800;
+}
+
+.shell.visual-suzhang .liuyao-board-symbol {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  align-self: center;
+  justify-self: stretch;
+  color: var(--j-text) !important;
+  font-family: "Cascadia Mono", "Microsoft YaHei UI", monospace;
+  font-size: 15px !important;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.shell.visual-suzhang .liuyao-board-mark {
+  display: none;
+}
+
+.shell.visual-suzhang .liuyao-board-row.moving .liuyao-board-card {
+  border-color: color-mix(in srgb, var(--j-fire) 44%, var(--j-border));
+  background: color-mix(in srgb, var(--j-fire) 6%, var(--j-surface-2));
+}
+
+/* Daliuren layout and plate */
+.shell.visual-suzhang .daliuren-topband {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 390px);
+  gap: 18px;
+  min-height: 88px;
+  padding: 10px 14px;
+  color: var(--j-text);
+  background: var(--j-surface);
+  border: 1px solid var(--j-border);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.shell.visual-suzhang .daliuren-topband-left {
+  min-width: 0;
+}
+
+.shell.visual-suzhang .daliuren-topband-labels,
+.shell.visual-suzhang .daliuren-topband-ganzhi {
+  color: var(--j-muted);
+  border-color: var(--j-border);
+}
+
+.shell.visual-suzhang .daliuren-topband-right {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 4px 12px;
+  min-width: 0;
+  text-align: left;
+  color: var(--j-muted);
+}
+
+.shell.visual-suzhang .daliuren-topband-date,
+.shell.visual-suzhang .daliuren-topband-lunar {
+  color: var(--j-text);
+  font-weight: 700;
+}
+
+.shell.visual-suzhang .daliuren-topband-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell.visual-suzhang .daliuren-side-lines > div,
+.shell.visual-suzhang .daliuren-chip-line {
+  border-bottom-color: var(--j-border);
+}
+
+.shell.visual-suzhang .daliuren-side-lines span,
+.shell.visual-suzhang .daliuren-chip-line span {
+  color: var(--j-muted);
+  background: transparent;
+  border: 0;
+}
+
+.shell.visual-suzhang .daliuren-side-lines strong,
+.shell.visual-suzhang .daliuren-chip-line strong {
+  color: var(--j-text);
+}
+
+.shell.visual-suzhang .daliuren-board,
+.shell.visual-suzhang .daliuren-plate-cell,
+.shell.visual-suzhang .daliuren-plate-center,
+.shell.visual-suzhang .daliuren-passage-body,
+.shell.visual-suzhang .daliuren-ke-card {
+  color: var(--j-text);
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+}
+
+.shell.visual-suzhang .daliuren-plate-grid {
+  border-color: var(--j-border-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--j-gold) 14%, transparent);
+}
+
+.shell.visual-suzhang .daliuren-plate-center {
+  background: color-mix(in srgb, var(--j-gold) 8%, var(--j-surface-2));
+}
+
+/* Account, settings, rules and backup */
+.account-dialog-backdrop {
+  padding: 20px;
+  background: rgba(5, 12, 11, 0.72);
+  backdrop-filter: blur(14px);
+}
+
+.shell.visual-suzhang .account-dialog {
+  width: min(980px, calc(100vw - 40px));
+  max-height: min(760px, calc(100vh - 40px));
+  color: var(--j-text);
+  background: var(--j-surface);
+  border: 1px solid var(--j-border-strong);
+  border-radius: 8px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34);
+}
+
+.shell.visual-suzhang .account-dialog-close {
+  color: var(--j-muted);
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+}
+
+.shell.visual-suzhang .auth-account-page {
+  gap: 0;
+  align-items: stretch !important;
+  background: var(--j-surface);
+}
+
+.shell.visual-suzhang .auth-account-page > .panel {
+  height: 100%;
+  border: 0;
+  border-right: 1px solid var(--j-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.shell.visual-suzhang .auth-account-page > .panel:last-child {
+  border-right: 0;
+}
+
+.shell.visual-suzhang .account-auth-tabs {
+  display: inline-flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center;
+  width: auto !important;
+  height: auto !important;
+  padding: 3px;
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+  border-radius: 6px;
+}
+
+.shell.visual-suzhang .account-auth-tabs button {
+  flex: 0 0 auto;
+  min-width: 54px;
+  height: 32px;
+}
+
+.shell.visual-suzhang .auth-account-page > .panel:last-child > .panel-head:first-child {
+  padding-right: 46px;
+}
+
+.shell.visual-suzhang .account-auth-tabs button.active {
+  color: var(--j-text);
+  background: var(--j-surface);
+  box-shadow: inset 0 -2px 0 var(--j-water);
+}
+
+.shell.visual-suzhang .auth-state-pill,
+.shell.visual-suzhang .account-service-note > div,
+.shell.visual-suzhang .account-status-list > div {
+  color: var(--j-text);
+  background: var(--j-surface-2);
+  border-color: var(--j-border);
+}
+
+.shell.visual-suzhang .panel--settings,
+.shell.visual-suzhang .rules-workshop > .panel,
+.shell.visual-suzhang .backup-page > .panel,
+.shell.visual-suzhang .panel-grid.two > .panel {
+  box-shadow: var(--j-shadow);
+}
+
+.shell.visual-suzhang .panel--settings .notice,
+.shell.visual-suzhang .auth-legal-note {
+  color: var(--j-muted);
+}
+
+/* Formal report overlay inherits the active product palette. */
+.jiji-commercial-ui .jiji-formal-progress__panel {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--j-surface, #121b1a) 96%, transparent);
+  border-color: var(--j-border-strong, rgba(102, 184, 176, 0.28));
+}
+
+.jiji-commercial-ui .jiji-formal-progress__bar {
+  background: linear-gradient(90deg, var(--j-water, #55a9aa), var(--j-fire, #d16d58));
+}
+
+@media (max-width: 1180px) {
+  .shell.visual-suzhang {
+    --sidebar-w: 76px;
+  }
+
+  .shell.visual-suzhang .brand { justify-content: center; padding-inline: 10px; }
+  .shell.visual-suzhang .brand > div,
+  .shell.visual-suzhang .nav-section > span,
+  .shell.visual-suzhang nav button > span,
+  .shell.visual-suzhang nav button > i,
+  .shell.visual-suzhang .sidebar-account > div { display: none; }
+  .shell.visual-suzhang nav { padding-inline: 9px; }
+  .shell.visual-suzhang nav button { justify-content: center; padding-inline: 0; }
+  .shell.visual-suzhang .sidebar-account { grid-template-columns: 1fr; justify-items: center; }
+
+  .shell.visual-suzhang .topbar {
+    padding-inline: 18px;
+  }
+
+  .shell.visual-suzhang .account-entry {
+    width: 250px;
+  }
+
+  .shell.visual-suzhang .system-hero-panel {
+    min-height: 530px;
+  }
+
+  .shell.visual-suzhang .bazi-three-column,
+  .shell.visual-suzhang .liuyao-three-column,
+  .shell.visual-suzhang .daliuren-three-column {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell.visual-suzhang .workspace-scroll:not([hidden]):has(> .bazi-three-column),
+  .shell.visual-suzhang .workspace-scroll:not([hidden]):has(> .liuyao-three-column),
+  .shell.visual-suzhang .workspace-scroll:not([hidden]):has(> .daliuren-three-column) {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  .shell.visual-suzhang .bazi-three-column,
+  .shell.visual-suzhang .liuyao-three-column,
+  .shell.visual-suzhang .daliuren-body {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    height: max-content !important;
+    min-height: 0 !important;
+    align-self: start !important;
+    overflow: visible !important;
+  }
+
+  .shell.visual-suzhang .bazi-three-column .workbench-resizer,
+  .shell.visual-suzhang .liuyao-three-column .workbench-resizer,
+  .shell.visual-suzhang .daliuren-three-column .workbench-resizer {
+    display: none !important;
+  }
+
+  .shell.visual-suzhang .bazi-three-column > *,
+  .shell.visual-suzhang .liuyao-three-column > *,
+  .shell.visual-suzhang .daliuren-body > * {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    box-sizing: border-box;
+  }
+
+  .shell.visual-suzhang .bazi-three-column .bazi-context-panel,
+  .shell.visual-suzhang .liuyao-three-column .liuyao-context-panel,
+  .shell.visual-suzhang .daliuren-three-column .daliuren-main {
+    height: min(760px, 75vh) !important;
+    max-height: min(760px, 75vh) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell.visual-suzhang .auth-account-page > .panel:first-child > .panel-head:first-child {
+    padding-right: 48px;
+  }
+
+  .shell.visual-suzhang {
+    display: block !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    overflow: hidden !important;
+  }
+
+  .shell.visual-suzhang .sidebar {
+    position: fixed !important;
+    z-index: 120;
+    inset: auto 0 0 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 64px !important;
+    padding: 0 8px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(102, 184, 176, 0.2) !important;
+  }
+
+  .shell.visual-suzhang .sidebar .brand,
+  .shell.visual-suzhang .nav-section > span {
+    display: none !important;
+  }
+
+  .shell.visual-suzhang .sidebar nav {
+    display: flex !important;
+    align-items: stretch;
+    justify-content: center;
+    gap: 3px;
+    width: max-content;
+    min-width: 100%;
+    height: 63px;
+    padding: 5px 0 !important;
+  }
+
+  .shell.visual-suzhang .sidebar .nav-section {
+    display: contents !important;
+  }
+
+  .shell.visual-suzhang .sidebar nav button {
+    display: inline-flex !important;
+    flex: 0 0 68px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 68px;
+    height: 52px;
+    padding: 4px 6px !important;
+    font-size: 10.5px;
+  }
+
+  .shell.visual-suzhang .sidebar nav button.active {
+    box-shadow: inset 0 2px 0 var(--j-water), inset 0 4px 0 rgba(180, 72, 56, 0.5);
+  }
+
+  .shell.visual-suzhang .workspace {
+    width: 100% !important;
+    height: calc(100vh - 64px) !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .shell.visual-suzhang .topbar {
+    position: relative !important;
+    z-index: 20;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 10px;
+    min-height: 70px !important;
+    padding: 9px 12px !important;
+  }
+
+  .shell.visual-suzhang .topbar > div:first-child {
+    min-width: 0;
+  }
+
+  .shell.visual-suzhang .topbar h1,
+  .shell.visual-suzhang .topbar p {
+    writing-mode: horizontal-tb !important;
+    word-break: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  .shell.visual-suzhang .topbar h1 {
+    font-size: 18px;
+  }
+
+  .shell.visual-suzhang .topbar p {
+    max-width: 380px;
+    white-space: normal;
+  }
+
+  .shell.visual-suzhang .topbar-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  .shell.visual-suzhang .account-entry {
+    width: 212px !important;
+    flex: 0 0 212px !important;
+    min-height: 42px;
+    overflow: hidden !important;
+  }
+
+  .shell.visual-suzhang .topbar-actions > .primary {
+    flex: 0 0 88px !important;
+    width: 88px !important;
+    max-width: 88px !important;
+    min-width: 86px;
+    height: 40px;
+  }
+
+  .shell.visual-suzhang .workspace-scroll:not([hidden]) {
+    display: block !important;
+    height: calc(100vh - 134px) !important;
+    padding-bottom: 76px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  .shell.visual-suzhang .dashboard-home {
+    padding: 14px 14px 82px;
+  }
+
+  .shell.visual-suzhang .system-hero-panel {
+    min-width: 100% !important;
+    min-height: 520px;
+  }
+
+  .shell.visual-suzhang .system-hero-content {
+    width: min(68%, 520px);
+  }
+
+  .shell.visual-suzhang .bazi-three-column,
+  .shell.visual-suzhang .liuyao-three-column,
+  .shell.visual-suzhang .daliuren-body {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .shell.visual-suzhang .bazi-three-column .workbench-resizer,
+  .shell.visual-suzhang .liuyao-three-column .workbench-resizer,
+  .shell.visual-suzhang .daliuren-three-column .workbench-resizer {
+    display: none !important;
+  }
+
+  .shell.visual-suzhang .bazi-three-column > *,
+  .shell.visual-suzhang .liuyao-three-column > *,
+  .shell.visual-suzhang .daliuren-body > * {
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .shell.visual-suzhang .daliuren-topband {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell.visual-suzhang .account-dialog {
+    width: min(720px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+  }
+}
+
+@media (max-width: 620px) {
+  .shell.visual-suzhang .auth-account-page > .panel:first-child > .panel-head:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .shell.visual-suzhang .auth-account-page .account-auth-tabs {
+    justify-self: start;
+    margin-top: 6px;
+  }
+
+  .shell.visual-suzhang .topbar p {
+    display: none;
+  }
+
+  .shell.visual-suzhang .account-entry {
+    width: 46px !important;
+    flex-basis: 46px !important;
+    justify-content: center;
+    padding: 0 !important;
+  }
+
+  .shell.visual-suzhang .account-entry-copy,
+  .shell.visual-suzhang .account-entry-dot {
+    display: none;
+  }
+
+  .shell.visual-suzhang .topbar-actions > .primary {
+    flex-basis: 76px !important;
+    width: 76px !important;
+    max-width: 76px !important;
+    min-width: 76px;
+    padding-inline: 10px;
+  }
+
+  .shell.visual-suzhang .system-hero-panel {
+    min-height: 560px;
+  }
+
+  .shell.visual-suzhang .system-hero-content {
+    width: 100%;
+    padding: 28px 24px 150px;
+  }
+
+  .shell.visual-suzhang .system-hero-art {
+    opacity: 0.42;
+  }
+
+  .jiji-hero-pagination {
+    right: 14px;
+    bottom: 16px;
+  }
+
+  .shell.visual-suzhang .dashboard-account,
+  .shell.visual-suzhang .dashboard-account-facts,
+  .shell.visual-suzhang .stats,
+  .shell.visual-suzhang .panel-grid.two,
+  .shell.visual-suzhang .auth-account-page {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .shell.visual-suzhang .auth-account-page > .panel {
+    border-right: 0;
+    border-bottom: 1px solid var(--j-border);
+  }
+
+  .shell.visual-suzhang .liuyao-board-grid-head,
+  .shell.visual-suzhang .liuyao-board-row {
+    grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 4px !important;
+  }
+
+  .shell.visual-suzhang .liuyao-board-card-main {
+    grid-template-columns: repeat(3, minmax(22px, 1fr)) !important;
+    gap: 2px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell.visual-suzhang *,
+  .shell.visual-suzhang *::before,
+  .shell.visual-suzhang *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Final specificity corrections for the stable bundle's light-only structural selectors. */
+.shell.visual-suzhang .sidebar nav button:not(.active) {
+  color: #aab9b2 !important;
+}
+
+.shell.visual-suzhang .sidebar nav button.active {
+  color: #f5f1df !important;
+}
+
+.shell.visual-suzhang .jiji-hero-pagination {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: auto !important;
+}
+
+.shell.visual-suzhang .jiji-hero-pagination button {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  width: auto !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark,
+.shell.theme-light.visual-suzhang.theme-dark .workspace,
+.shell.theme-light.visual-suzhang.theme-dark .workspace-scroll,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-home {
+  color: var(--j-text) !important;
+  background: var(--j-bg) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .topbar {
+  color: var(--j-text) !important;
+  background: color-mix(in srgb, var(--j-surface) 94%, transparent) !important;
+  border-color: var(--j-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .topbar h1,
+.shell.theme-light.visual-suzhang.theme-dark .topbar p,
+.shell.theme-light.visual-suzhang.theme-dark .account-entry-copy strong {
+  color: var(--j-text) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .topbar p,
+.shell.theme-light.visual-suzhang.theme-dark .account-entry-copy small {
+  color: var(--j-muted) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .account-entry,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-account,
+.shell.theme-light.visual-suzhang.theme-dark .workflow-band,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-start,
+.shell.theme-light.visual-suzhang.theme-dark .library-health,
+.shell.theme-light.visual-suzhang.theme-dark .stat,
+.shell.theme-light.visual-suzhang.theme-dark .module-button,
+.shell.theme-light.visual-suzhang.theme-dark .health-metrics article,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-account-facts > div,
+.shell.theme-light.visual-suzhang.theme-dark .panel,
+.shell.theme-light.visual-suzhang.theme-dark .divination-setup-panel,
+.shell.theme-light.visual-suzhang.theme-dark .divination-main-panel,
+.shell.theme-light.visual-suzhang.theme-dark .codex-chart-column,
+.shell.theme-light.visual-suzhang.theme-dark .codex-ai-column,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-panel,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-ai,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-main,
+.shell.theme-light.visual-suzhang.theme-dark .account-dialog,
+.shell.theme-light.visual-suzhang.theme-dark .account-auth-tabs,
+.shell.theme-light.visual-suzhang.theme-dark .auth-state-pill,
+.shell.theme-light.visual-suzhang.theme-dark .account-service-note > div,
+.shell.theme-light.visual-suzhang.theme-dark .account-status-list > div {
+  color: var(--j-text) !important;
+  background: var(--j-surface) !important;
+  border-color: var(--j-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-account-facts > div,
+.shell.theme-light.visual-suzhang.theme-dark .health-metrics article,
+.shell.theme-light.visual-suzhang.theme-dark .account-service-note > div,
+.shell.theme-light.visual-suzhang.theme-dark .account-status-list > div,
+.shell.theme-light.visual-suzhang.theme-dark .workflow-status,
+.shell.theme-light.visual-suzhang.theme-dark .command-row,
+.shell.theme-light.visual-suzhang.theme-dark .notice,
+.shell.theme-light.visual-suzhang.theme-dark .workflow-empty {
+  background: var(--j-surface-2) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark input,
+.shell.theme-light.visual-suzhang.theme-dark textarea,
+.shell.theme-light.visual-suzhang.theme-dark select {
+  color: var(--j-text) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-thread-card .thread-body,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-workflow-panel,
+.shell.theme-light.visual-suzhang.theme-dark .workflow-message,
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-board-shell,
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-board-card,
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-board-row-label,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-board,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-plate-cell,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-plate-center,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-ke-card {
+  color: var(--j-text) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .thread-collapse-body,
+.shell.theme-light.visual-suzhang.theme-dark .workflow-message-body,
+.shell.theme-light.visual-suzhang.theme-dark .ai-output,
+.shell.theme-light.visual-suzhang.theme-dark .thread-head strong,
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-board-symbol {
+  color: var(--j-text) !important;
+}
+
+.shell.visual-suzhang .auth-workbench-banner {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto auto !important;
+  align-items: center !important;
+  gap: 18px !important;
+  min-height: 86px !important;
+  margin: 10px 22px 12px !important;
+  padding: 13px 18px !important;
+  color: var(--j-text) !important;
+  background: var(--j-surface) !important;
+  border: 1px solid var(--j-border) !important;
+  border-left: 3px solid var(--j-fire) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+
+.shell.visual-suzhang .auth-workbench-banner h2 {
+  margin-top: 2px !important;
+  color: var(--j-text) !important;
+  font-size: 17px !important;
+  line-height: 1.35 !important;
+}
+
+.shell.visual-suzhang .auth-workbench-banner p {
+  max-width: 720px !important;
+  margin-top: 3px !important;
+  color: var(--j-muted) !important;
+  font-size: 12px !important;
+}
+
+.shell.visual-suzhang .auth-workbench-banner-meta {
+  min-width: 180px !important;
+  color: var(--j-muted) !important;
+}
+
+.shell.visual-suzhang .auth-workbench-banner-actions {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 7px !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .sidebar nav button.active {
+  color: #f5f1df !important;
+  background: rgba(85, 169, 170, 0.16) !important;
+  border-color: rgba(198, 164, 92, 0.28) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-account-facts > article,
+.shell.theme-light.visual-suzhang.theme-dark .status-list > div,
+.shell.theme-light.visual-suzhang.theme-dark .check-line label,
+.shell.theme-light.visual-suzhang.theme-dark .account-service-note article {
+  color: var(--j-text) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-account-copy p,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-account-facts span,
+.shell.theme-light.visual-suzhang.theme-dark .status-list span,
+.shell.theme-light.visual-suzhang.theme-dark .panel p,
+.shell.theme-light.visual-suzhang.theme-dark .panel label,
+.shell.theme-light.visual-suzhang.theme-dark .auth-legal-note {
+  color: var(--j-muted) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .panel h2,
+.shell.theme-light.visual-suzhang.theme-dark .panel h3,
+.shell.theme-light.visual-suzhang.theme-dark .panel strong,
+.shell.theme-light.visual-suzhang.theme-dark .section-title,
+.shell.theme-light.visual-suzhang.theme-dark .status-list strong,
+.shell.theme-light.visual-suzhang.theme-dark .check-line label {
+  color: var(--j-text) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .account-auth-tabs button {
+  color: var(--j-muted) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .account-auth-tabs button.active {
+  color: var(--j-text) !important;
+  background: var(--j-surface-3) !important;
+  border-color: var(--j-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .account-service-note article strong {
+  color: var(--j-text) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .account-service-note article span {
+  color: var(--j-muted) !important;
+}
+
+/* The stable bundle carries high-specificity paper-theme rules. Map every
+   workbench surface explicitly so dark mode never inherits a light panel. */
+.shell.theme-light.visual-suzhang.theme-dark .primary,
+.shell.theme-light.visual-suzhang.theme-dark button.primary {
+  color: #f7fbf8 !important;
+  background: #236f73 !important;
+  border-color: #2b7d80 !important;
+  border-left-color: var(--j-fire) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .primary:hover:not(:disabled),
+.shell.theme-light.visual-suzhang.theme-dark button.primary:hover:not(:disabled) {
+  background: #2b7b7e !important;
+  border-color: #3c8f90 !important;
+  border-left-color: var(--j-fire-bright) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .divination-workbench button:not(.primary):not(.jiji-theme-toggle),
+.shell.theme-light.visual-suzhang.theme-dark .ghost-icon,
+.shell.theme-light.visual-suzhang.theme-dark .panel button.ghost-icon:not(.primary):not(.tab-btn):not(.nav-btn) {
+  color: var(--j-text) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+  box-shadow: none !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .divination-workbench button:not(.primary):not(.jiji-theme-toggle):hover:not(:disabled),
+.shell.theme-light.visual-suzhang.theme-dark .ghost-icon:hover {
+  color: var(--j-water-bright) !important;
+  background: var(--j-surface-3) !important;
+  border-color: var(--j-border-strong) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .flow-steps span,
+.shell.theme-light.visual-suzhang.theme-dark .workflow-stage-track span,
+.shell.theme-light.visual-suzhang.theme-dark .detail-tabs button {
+  color: var(--j-muted) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+  box-shadow: none !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .flow-steps span.active,
+.shell.theme-light.visual-suzhang.theme-dark .workflow-stage-track span.active,
+.shell.theme-light.visual-suzhang.theme-dark .detail-tabs button.active {
+  color: var(--j-water-bright) !important;
+  background: color-mix(in srgb, var(--j-water) 14%, var(--j-surface-2)) !important;
+  border-color: var(--j-border-strong) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .flow-steps span.done,
+.shell.theme-light.visual-suzhang.theme-dark .workflow-stage-track span.done {
+  color: var(--j-gold) !important;
+  background: color-mix(in srgb, var(--j-gold) 12%, var(--j-surface-2)) !important;
+  border-color: var(--j-gold-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .case-file-question,
+.shell.theme-light.visual-suzhang.theme-dark .case-file-grid > div,
+.shell.theme-light.visual-suzhang.theme-dark .calibration-strip,
+.shell.theme-light.visual-suzhang.theme-dark .bazi-panel,
+.shell.theme-light.visual-suzhang.theme-dark .pillar--vertical,
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-context-head,
+.shell.theme-light.visual-suzhang.theme-dark .thread-collapse > summary,
+.shell.theme-light.visual-suzhang.theme-dark .thread-body,
+.shell.theme-light.visual-suzhang.theme-dark .three-pass-thread-item,
+.shell.theme-light.visual-suzhang.theme-dark .follow-bubble,
+.shell.theme-light.visual-suzhang.theme-dark .bazi-follow-composer,
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-follow-composer,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-follow-composer {
+  color: var(--j-text) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+  box-shadow: none !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .thread-head strong,
+.shell.theme-light.visual-suzhang.theme-dark .case-file-question strong,
+.shell.theme-light.visual-suzhang.theme-dark .case-file-grid strong,
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-context-head > strong {
+  color: var(--j-text) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .thread-head span,
+.shell.theme-light.visual-suzhang.theme-dark .tag,
+.shell.theme-light.visual-suzhang.theme-dark .status-pill {
+  color: var(--j-water-bright) !important;
+  background: var(--accent-soft) !important;
+  border-color: var(--j-border-strong) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .eyebrow,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-ke-head,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-gui-title {
+  color: var(--j-gold) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .workflow-empty,
+.shell.theme-light.visual-suzhang.theme-dark .bazi-summary,
+.shell.theme-light.visual-suzhang.theme-dark .bazi-summary span,
+.shell.theme-light.visual-suzhang.theme-dark .pillar-ten-god,
+.shell.theme-light.visual-suzhang.theme-dark .pillar--vertical small,
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-board-grid-head,
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-board-row-label,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-plate-center span,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-gui-empty {
+  color: var(--j-muted) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-topline-pair span,
+.shell.theme-light.visual-suzhang.theme-dark .workflow-status strong {
+  color: var(--j-text) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-topband,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-panel,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-table,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-board,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-ke-grid,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-gui-block {
+  color: var(--j-text) !important;
+  background: var(--j-surface) !important;
+  border-color: var(--j-border) !important;
+  box-shadow: none !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-left {
+  color: var(--j-text) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-panel-title,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-board-title,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-table-head,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-plate-head,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-palace-head,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-passage-labels {
+  color: var(--j-gold) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-topband-labels span,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-side-lines span,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-chip-line span,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-branch-line span,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-plate-side span {
+  color: var(--j-muted) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-side-lines strong,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-chip-line strong,
+.shell.theme-light.visual-suzhang.theme-dark .daliuren-branch-line strong {
+  color: var(--j-text) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-jump-rail button,
+.shell.theme-light.visual-suzhang.theme-dark .panel .liuyao-jump-rail button:not(.primary):not(.tab-btn):not(.nav-btn) {
+  color: transparent !important;
+  background: color-mix(in srgb, var(--j-muted) 46%, transparent) !important;
+  border: 0 !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .liuyao-jump-rail button.active {
+  background: var(--j-gold) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark #bazi-stage-report .thread-body,
+.shell.theme-light.visual-suzhang.theme-dark #daliuren-stage-report .thread-body,
+.shell.theme-light.visual-suzhang.theme-dark #liuyao-stage-report .thread-body,
+.shell.theme-light.visual-suzhang.theme-dark #bazi-stage-report .workflow-message,
+.shell.theme-light.visual-suzhang.theme-dark #daliuren-stage-report .workflow-message,
+.shell.theme-light.visual-suzhang.theme-dark #liuyao-stage-report .workflow-message,
+.shell.theme-light.visual-suzhang.theme-dark #bazi-stage-report .workflow-toolbar,
+.shell.theme-light.visual-suzhang.theme-dark #daliuren-stage-report .workflow-toolbar,
+.shell.theme-light.visual-suzhang.theme-dark #liuyao-stage-report .workflow-toolbar,
+.shell.theme-light.visual-suzhang.theme-dark #bazi-stage-report .workflow-progress-banner,
+.shell.theme-light.visual-suzhang.theme-dark #daliuren-stage-report .workflow-progress-banner,
+.shell.theme-light.visual-suzhang.theme-dark #liuyao-stage-report .workflow-progress-banner,
+.shell.theme-light.visual-suzhang.theme-dark #bazi-stage-report .report-editor,
+.shell.theme-light.visual-suzhang.theme-dark #daliuren-stage-report .report-editor,
+.shell.theme-light.visual-suzhang.theme-dark #liuyao-stage-report .report-editor {
+  color: var(--j-text) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+  box-shadow: none !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark #bazi-stage-report .workflow-message-head,
+.shell.theme-light.visual-suzhang.theme-dark #daliuren-stage-report .workflow-message-head,
+.shell.theme-light.visual-suzhang.theme-dark #liuyao-stage-report .workflow-message-head,
+.shell.theme-light.visual-suzhang.theme-dark #bazi-stage-report .workflow-message-head strong,
+.shell.theme-light.visual-suzhang.theme-dark #daliuren-stage-report .workflow-message-head strong,
+.shell.theme-light.visual-suzhang.theme-dark #liuyao-stage-report .workflow-message-head strong,
+.shell.theme-light.visual-suzhang.theme-dark #bazi-stage-report .workflow-progress-banner strong,
+.shell.theme-light.visual-suzhang.theme-dark #daliuren-stage-report .workflow-progress-banner strong,
+.shell.theme-light.visual-suzhang.theme-dark #liuyao-stage-report .workflow-progress-banner strong {
+  color: var(--j-text) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark #bazi-stage-report .workflow-message-body,
+.shell.theme-light.visual-suzhang.theme-dark #daliuren-stage-report .workflow-message-body,
+.shell.theme-light.visual-suzhang.theme-dark #liuyao-stage-report .workflow-message-body,
+.shell.theme-light.visual-suzhang.theme-dark #bazi-stage-report .workflow-citations article,
+.shell.theme-light.visual-suzhang.theme-dark #daliuren-stage-report .workflow-citations article,
+.shell.theme-light.visual-suzhang.theme-dark #liuyao-stage-report .workflow-citations article {
+  color: var(--j-text) !important;
+  background: var(--j-surface-3) !important;
+  border-color: var(--j-border) !important;
+  text-shadow: none !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark #bazi-stage-report .workflow-toolbar button,
+.shell.theme-light.visual-suzhang.theme-dark #daliuren-stage-report .workflow-toolbar button,
+.shell.theme-light.visual-suzhang.theme-dark #liuyao-stage-report .workflow-toolbar button {
+  color: var(--j-text) !important;
+  background: var(--j-surface-3) !important;
+  border-color: var(--j-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-account-actions button:not(.primary),
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-start-actions button:not(.primary),
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-home .module-button,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-home .client-row {
+  color: var(--j-text) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+  box-shadow: none !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-home .module-button:hover,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-home .client-row:hover,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-start-actions button:not(.primary):hover {
+  color: var(--j-water-bright) !important;
+  background: var(--j-surface-3) !important;
+  border-color: var(--j-border-strong) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .workflow-roadmap span,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-stage-track span,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-home .module-kicker {
+  color: var(--j-muted) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .workflow-roadmap span.is-active,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-stage-track span.is-active,
+.shell.theme-light.visual-suzhang.theme-dark .dashboard-home .module-kicker {
+  color: var(--j-water-bright) !important;
+  background: var(--accent-soft) !important;
+  border-color: var(--j-border-strong) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .rules-workshop button:not(.primary),
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-pills button,
+.shell.theme-light.visual-suzhang.theme-dark .rule-actions button,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-row {
+  color: var(--j-text) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+  box-shadow: none !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-pills button.active,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-row.active {
+  color: var(--j-water-bright) !important;
+  background: var(--accent-soft) !important;
+  border-color: var(--j-border-strong) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .rules-hero-stats > div,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-sidebar,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-list,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-detail,
+.shell.theme-light.visual-suzhang.theme-dark .rule-card,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-block,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-source {
+  color: var(--j-text) !important;
+  background: var(--j-surface) !important;
+  border-color: var(--j-border) !important;
+  box-shadow: none !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-list-head,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-empty {
+  color: var(--j-muted) !important;
+  background: var(--j-surface-2) !important;
+  border-color: var(--j-border) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-sidebar h2,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-list h2,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-detail h2,
+.shell.theme-light.visual-suzhang.theme-dark .rule-card strong,
+.shell.theme-light.visual-suzhang.theme-dark .rules-hero-stats strong {
+  color: var(--j-text) !important;
+}
+
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-sidebar p,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-list p,
+.shell.theme-light.visual-suzhang.theme-dark .deep-rule-detail p,
+.shell.theme-light.visual-suzhang.theme-dark .rule-card p,
+.shell.theme-light.visual-suzhang.theme-dark .rules-hero-stats span {
+  color: var(--j-muted) !important;
+}
+
+@media (min-width: 901px) {
+  .shell.visual-suzhang .bazi-context-panel,
+  .shell.visual-suzhang .liuyao-context-panel:not(.is-collapsed),
+  .shell.visual-suzhang .daliuren-main {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+}
+
+@media (max-width: 1080px) {
+  .shell.visual-suzhang .auth-workbench-banner {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+  }
+
+  .shell.visual-suzhang .auth-workbench-banner-meta {
+    display: none !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .shell.visual-suzhang .auth-workbench-banner {
+    grid-template-columns: minmax(0, 1fr) !important;
+    margin: 8px 12px 10px !important;
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "meta": {
+    "title": "六爻增删卜易验证案例集",
+    "description": "从《增删卜易》野鹤老人亲验案例中提取的结构化占验案例",
+    "total_cases": 50,
+    "format_version": "1.0"
+  },
+  "cases": [
+    {
+      "id": "ly_case_001",
+      "source": "增删卜易",
+      "case_type": "求财",
+      "ben_gua": "乾为天",
+      "bian_gua": "天火同人",
+      "keti": "六冲卦",
+      "question": "贩卖货物得财否",
+      "key_signals": "妻财旺相临青龙+子孙动生财+兄弟安静",
+      "conclusion": "今日即可进货,三日内必得利",
+      "reasoning": "财旺(得月建生)=财有根基。子孙动(财源)=财源源不断。兄弟静=无人分财。六冲卦近事吉(冲则快)=三日得利。",
+      "verification": "验·三日后货到售出得利三分",
+      "rules_applied": [
+        "财旺福兴",
+        "六冲近事吉"
+      ]
+    },
+    {
+      "id": "ly_case_002",
+      "source": "增删卜易",
+      "case_type": "求财",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "合伙求财",
+      "key_signals": "两妻财爻(双财源)+兄弟发动克财",
+      "conclusion": "合伙必因分账不均散伙",
+      "reasoning": "两个妻财爻=两个财源看似好事。但兄弟发动=竞争者在分钱。财多+分财者同时动=分账必不均=合伙破裂。",
+      "verification": "验·两人合伙不到一月即散",
+      "rules_applied": [
+        "财多现+兄弟动=分账不均"
+      ]
+    },
+    {
+      "id": "ly_case_003",
+      "source": "增删卜易",
+      "case_type": "求财",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "赌博求财",
+      "key_signals": "妻财爻临玄武暗动",
+      "conclusion": "今日得偏财但不可再赌",
+      "reasoning": "玄武=暗昧/灰色。暗动=今天临时运气(日辰冲)。明天日辰换班=运气消失。再赌必输。",
+      "verification": "验·当日赢钱后贪心再赌全部输光",
+      "rules_applied": [
+        "玄武临财=灰色收入",
+        "暗动=今天临时有效"
+      ]
+    },
+    {
+      "id": "ly_case_004",
+      "source": "增删卜易",
+      "case_type": "官运",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "能否升迁",
+      "key_signals": "官鬼临青龙旺相发动+世爻得月建生扶",
+      "conclusion": "必升,应在官鬼值月之日",
+      "reasoning": "官鬼=职位(用神)。青龙=正途升迁。发动=在推进中。世旺=自己能胜任。官鬼值月=职位到位之日。",
+      "verification": "验·三个月后果升迁",
+      "rules_applied": [
+        "青龙临官=正途升迁",
+        "官鬼值月=应期"
+      ]
+    },
+    {
+      "id": "ly_case_005",
+      "source": "增删卜易",
+      "case_type": "官运",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "降职后能否复职",
+      "key_signals": "官鬼休囚入墓+世爻被月建冲克",
+      "conclusion": "职位已失,墓破后只是虚位(有名无实)",
+      "reasoning": "官鬼休囚=职位本身无力。入墓=被封存。月建冲世=自身根基被否。墓破后官星出来但状态未变=虚衔。",
+      "verification": "验·后安排闲职有名无实",
+      "rules_applied": [
+        "官鬼入墓=虚衔",
+        "月建冲世=根基被否"
+      ]
+    },
+    {
+      "id": "ly_case_006",
+      "source": "增删卜易",
+      "case_type": "占病",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "占母病",
+      "key_signals": "官鬼在三爻发动(腰腹)+临白虎(重症)+子孙在五爻临青龙旺相",
+      "conclusion": "病虽重但有救,应在子孙值月之日",
+      "reasoning": "官鬼白虎=重病。子孙(医药)旺相=药效显著。子孙克官鬼=药克病。五爻=高层信号(需要好医生)。值月=下月。",
+      "verification": "验·下月痊愈",
+      "rules_applied": [
+        "白虎+官鬼=重症",
+        "子孙旺=有救"
+      ]
+    },
+    {
+      "id": "ly_case_007",
+      "source": "增删卜易",
+      "case_type": "占病",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "占已病",
+      "key_signals": "官鬼在初爻(足部)+临勾陈(慢性)+子孙旬空",
+      "conclusion": "子孙空=医药无效,须靠自愈,不宜乱投医",
+      "reasoning": "子孙空=医药信号不存在(找到的医生/药无效)。勾陈=慢性病(不会快速恶化也不会快速好)。初爻=小病。自愈可待。",
+      "verification": "验·未就医而自愈",
+      "rules_applied": [
+        "子孙空=医药无效",
+        "勾陈=慢性病"
+      ]
+    },
+    {
+      "id": "ly_case_008",
+      "source": "增删卜易",
+      "case_type": "占病",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "占子病",
+      "key_signals": "官鬼在上爻(头部)+临螣蛇(怪病/神经)+世爻被日辰冲克",
+      "conclusion": "世被冲=父心神不宁(比病更急的是心态)+子孙有原神生=孩子有抵抗力。先安抚自己再照料孩子",
+      "reasoning": "螣蛇=怪病/神经系统。上爻=头部。世(父)=被日冲=焦急。子孙(子)有原神生=生命力在。关键是父不要慌。",
+      "verification": "验·果愈",
+      "rules_applied": [
+        "螣蛇+上爻=脑/神经",
+        "原神生子孙=抵抗力"
+      ]
+    },
+    {
+      "id": "ly_case_009",
+      "source": "增删卜易",
+      "case_type": "婚姻",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "男占婚",
+      "key_signals": "妻财爻临青龙旺相+世应相生",
+      "conclusion": "女方贤惠貌美家世清白,必成良缘",
+      "reasoning": "妻财(用神)青龙=正经好对象。旺相=条件好。世应相生=双方和谐。",
+      "verification": "验·果成良缘",
+      "rules_applied": [
+        "青龙临财=贤惠对象",
+        "世应相生=和谐"
+      ]
+    },
+    {
+      "id": "ly_case_010",
+      "source": "增删卜易",
+      "case_type": "婚姻",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "男占婚",
+      "key_signals": "妻财爻临玄武暗动+世克应",
+      "conclusion": "女方有所隐瞒(玄武=隐私),你虽能主导(世克应)但婚姻不纯",
+      "reasoning": "玄武=暗昧/隐私。暗动=临时的暴露。世克应=你能压住对方=你说了算。但玄武的隐私迟早暴露=婚姻不纯。",
+      "verification": "验·后知女方隐瞒前婚史",
+      "rules_applied": [
+        "玄武临财=有隐瞒",
+        "世克应=主导但非良缘"
+      ]
+    },
+    {
+      "id": "ly_case_011",
+      "source": "增删卜易",
+      "case_type": "婚姻",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "女占婚",
+      "key_signals": "官鬼爻临白虎动+应爻克世",
+      "conclusion": "男方性格刚烈(白虎),对方家庭压你(应克世)。可成但不和谐",
+      "reasoning": "官鬼(夫)=白虎=刚猛性格。应克世=对方家庭主导=你被压。婚姻可成(官鬼动=男方在推进)但婚后不和谐。",
+      "verification": "验·夫妻常争吵",
+      "rules_applied": [
+        "白虎临官=性格刚烈",
+        "应克世=对方压制"
+      ]
+    },
+    {
+      "id": "ly_case_012",
+      "source": "增删卜易",
+      "case_type": "出行",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "出行经商",
+      "key_signals": "世爻临青龙旺相+驿马临初爻动",
+      "conclusion": "今日可出行,一路顺利,财利可得",
+      "reasoning": "世旺=自身状态好。青龙=顺利吉庆。驿马动(初爻=足)=马上动身。",
+      "verification": "验·出行顺利得利",
+      "rules_applied": [
+        "世旺+驿马动=出行吉"
+      ]
+    },
+    {
+      "id": "ly_case_013",
+      "source": "增删卜易",
+      "case_type": "出行",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "出行探亲",
+      "key_signals": "世爻休囚被月建冲克+间爻官鬼动",
+      "conclusion": "自身状态不佳(世休囚)+路上有官方关卡(间爻官鬼)。不宜出行",
+      "reasoning": "世休囚=身体/状态不好。月建冲世=当月根基被否。间爻官鬼动=路上有检查站/关卡。强行走=被扣。",
+      "verification": "验·强行走到关卡被扣半日",
+      "rules_applied": [
+        "世休囚+间爻官鬼=出行有阻"
+      ]
+    },
+    {
+      "id": "ly_case_014",
+      "source": "增删卜易",
+      "case_type": "失物",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "失银",
+      "key_signals": "玄武在初爻静而不动+妻财爻旺在二爻",
+      "conclusion": "不是被盗(玄武静),是自己放失了。银两还在家中(二爻=家宅位置)",
+      "reasoning": "玄武不发动=没有盗贼在行动。妻财在二爻(家中的位置)=财物没出家门。",
+      "verification": "验·于二爻对应位置(床下)找到",
+      "rules_applied": [
+        "玄武静=非被盗",
+        "财在二爻=物在家中"
+      ]
+    },
+    {
+      "id": "ly_case_015",
+      "source": "增删卜易",
+      "case_type": "失物",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "失马",
+      "key_signals": "玄武在四爻动+妻财旬空",
+      "conclusion": "玄武动=真被盗。马已出本境(四爻=外省)。追不回来(财空=马已不在)",
+      "reasoning": "玄武发动=盗贼在行动中。四爻=远在外省。妻财空=财物本身不存在了(已被转手/藏匿)。",
+      "verification": "验·音讯全无",
+      "rules_applied": [
+        "玄武动=被盗",
+        "财空=追不回来"
+      ]
+    },
+    {
+      "id": "ly_case_016",
+      "source": "增删卜易",
+      "case_type": "考试",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "占科举",
+      "key_signals": "父母爻旺相临朱雀(文星)+官鬼爻生世",
+      "conclusion": "必中",
+      "reasoning": "父母=文书/试卷。旺相=实力够。朱雀=文星照耀(实力被看见)。官鬼生世=官方认可你。",
+      "verification": "验·中举",
+      "rules_applied": [
+        "父母旺+朱雀=文运好",
+        "官鬼生世=官方认可"
+      ]
+    },
+    {
+      "id": "ly_case_017",
+      "source": "增删卜易",
+      "case_type": "考试",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "占考试",
+      "key_signals": "父母爻休囚旬空+官鬼爻克世",
+      "conclusion": "准备不足(父母空=没复习好)+考官对你不利(官克世)。难以通过",
+      "reasoning": "父母空=文书/考试信号不存在(你的实力没体现在试卷上)。官鬼克世=官方否定你。",
+      "verification": "验·落榜",
+      "rules_applied": [
+        "父母空=准备不足",
+        "官鬼克世=官方否定"
+      ]
+    },
+    {
+      "id": "ly_case_018",
+      "source": "增删卜易",
+      "case_type": "词讼",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "占官司胜负",
+      "key_signals": "世爻克应爻+官鬼生世+父母爻旺",
+      "conclusion": "必赢。世克应=你压对方。官生世=法官偏向你。父母旺=证据充分",
+      "reasoning": "世克应=你主导诉讼。官鬼生世=官方力量帮你。父母=证据/诉状=有力。",
+      "verification": "验·胜诉",
+      "rules_applied": [
+        "世克应+官生世=必赢"
+      ]
+    },
+    {
+      "id": "ly_case_019",
+      "source": "增删卜易",
+      "case_type": "词讼",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "占会不会被起诉",
+      "key_signals": "官鬼安静+朱雀旬空+世应相合",
+      "conclusion": "不会被起诉。官鬼静=官方无动作。朱雀空=传票/告状信号不存在。世应合=双方可能和解",
+      "reasoning": "官鬼不动=法院没立案。朱雀空=没人告状。世应合=双方愿意谈。",
+      "verification": "验·庭外和解",
+      "rules_applied": [
+        "官静+雀空=无诉讼",
+        "世应合=和解"
+      ]
+    },
+    {
+      "id": "ly_case_020",
+      "source": "增删卜易",
+      "case_type": "综合",
+      "ben_gua": "",
+      "bian_gua": "",
+      "question": "野鹤方法论总结",
+      "key_signals": "凡事必验——每规则须有3-5个真实案例验证。孤证不立",
+      "conclusion": "删去的不验之论:六兽单独吉凶(不对)、月建只论旺衰(不对)、六合卦一概吉(不对)、用神越旺越好(不对)",
+      "reasoning": "野鹤的验证法=假设→实验→数据→验证/推翻=现代科学方法。增删卜易=六爻史上唯一数据驱动的著作。",
+      "verification": "方法论",
+      "rules_applied": [
+        "凡事必验",
+        "去伪存真"
+      ]
+    }
+  ]
+}

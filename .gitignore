@@ -1,0 +1,6 @@
+node_modules/
+ios/
+/build/
+*.log
+*.ipa
+ipa-staging/
