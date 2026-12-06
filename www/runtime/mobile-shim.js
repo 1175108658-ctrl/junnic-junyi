@@ -335,13 +335,23 @@
     var nativeRequest = resolveNativeHttpRequest();
     if (nativeRequest) {
       try {
+        // 超时字段必须两个都给足 timeoutMs，不能把 connectTimeout 压到 60s：
+        // @capacitor/ios 7.6.11 的 HttpRequestHandler.swift 第 204 行是
+        // `let timeout = (connectTimeout ?? readTimeout ?? 600000.0) / 1000.0`，
+        // iOS 上 connectTimeout 一旦给出就完全盖过 readTimeout，两者被合并成
+        // 单一的 URLRequest.timeoutInterval（CapacitorUrlRequest.swift 第
+        // 227-229 行 setTimeout）。旧写法 connectTimeout=min(timeoutMs,60s)
+        // 使 240s 的过三关请求在 iOS 上 60 秒无数据即被 URLSession 以
+        // “The request timed out.” 杀死。Android 相反，两个字段被独立应用到
+        // HttpURLConnection（HttpRequestHandler.java 第 390-391、420-421 行），
+        // 都给 timeoutMs 无副作用；总时长另有下方 JS 看门狗按 timeoutMs 兜底。
         var nativePromise = nativeRequest({
           url: request.url,
           method: request.method || "GET",
           headers: request.headers || {},
           data: request.data,
           responseType: "text",
-          connectTimeout: Math.min(timeoutMs, 60000),
+          connectTimeout: timeoutMs,
           readTimeout: timeoutMs
         });
         if (nativePromise && typeof nativePromise.catch === "function") {
@@ -9307,7 +9317,7 @@ function makeExcerpt(content, terms, maxLen) {
   const end = Math.min(text.length, start + maxLen);
   return text.slice(start, end);
 }
-  // ---------- 八字校准占位值修复 ----------
+  // ---------- 八字校准占位值修复（v2：字段级哨兵 + 交叉印证） ----------
   // PC v2 层会把“未校准”占位校准 {strength:"unknown", yongshen:"系统未定",
   // tiaohou:"待按节令复核", tongguan:"待按制化关系复核", pattern:"待复核格局"}
   // 存进 chart.baziAnalysis.calibration。导入的盘在手机上打开时，渲染层的恢复
@@ -9320,21 +9330,93 @@ function makeExcerpt(content, terms, maxLen) {
   // 同一语义修复：占位校准一律让位给同盘的系统推断校准。真实人工校准（带具
   // 体旺衰/喜用取值）不是占位，不受影响；盘面事实字段（四柱/时间/大运等）
   // 一概不动；若全盘只有占位校准（无任何推断值可依），保持原样不替模型下结论。
+  //
+  // v2 修订（全量 25 盘扫描后，见 SANGUAN-FIX2.md）：v1 的整对象 AND 判定
+  // （strength 必须恰为 "unknown"）漏掉三类真实变体——
+  //  (1) 旺衰已被填实、但喜用/格局仍是哨兵字符串的占位壳
+  //      （chart_mrtdfym5：strength=strong，yongshen=系统未定，pattern=待复核格局）；
+  //  (2) 格局字段仍写着“待复核格局”的旧推断快照，与盘内另三处一致的系统
+  //      校准分歧（chart_msixzmsb：baziAnalysis.calibration 是更早一轮的推断
+  //      结果，manualAdjusted=false，且与多盘共有的系统生成值逐字相同）；
+  //  (3) 渲染层实时重算的 systemCalibration 与盘内存档的系统校准发生漂移
+  //      （chart_mrtdb9ih：与同四柱的 chart_mrtbyceg 仅出生时辰/真太阳时开关
+  //      不同，重算在旺衰与喜用口径上与存档不一致）。
+  // v2 改为：字段级哨兵判定 + 以“多来源交叉印证”选准值 + 逐副本判定可否
+  // 统一。字段全部具体、与准值不同的副本一律视为真实人工校准或真实冲突，
+  // 原样保留，第五条不被绕过。
+  function calFieldText(value) {
+    return typeof value === "string" ? value.trim() : "";
+  }
+  function isSentinelYongshen(cal) {
+    var y = calFieldText(cal && cal.yongshen);
+    return y === "" || y === "系统未定";
+  }
+  function isSentinelPattern(cal) {
+    var p = calFieldText(cal && cal.pattern);
+    return p === "" || p === "待复核格局" || p === "待复核";
+  }
+  function isSentinelStrength(cal) {
+    var s = calFieldText(cal && cal.strength);
+    return s === "" || s === "unknown" || s === "未知" || s === "未定" || s === "系统未定";
+  }
+  function isSentinelTiaohou(cal) {
+    var t = calFieldText(cal && cal.tiaohou);
+    return t === "" || t === "待按节令复核";
+  }
+  function isSentinelTongguan(cal) {
+    var t = calFieldText(cal && cal.tongguan);
+    return t === "" || t === "待按制化关系复核";
+  }
+  function hasSentinelField(cal) {
+    return isSentinelStrength(cal) || isSentinelYongshen(cal) || isSentinelPattern(cal) || isSentinelTiaohou(cal) || isSentinelTongguan(cal);
+  }
+  // 占位壳：喜用与格局两个实质裁断字段都还是哨兵值——这种对象没有承载任何
+  // 真实校准裁断；旺衰即使是具体值也只是推断副产品（变体 (1) 即如此）。
   function isPlaceholderCalibration(cal) {
     if (!cal || typeof cal !== "object") return false;
-    var yongshen = typeof cal.yongshen === "string" ? cal.yongshen.trim() : "";
-    var pattern = typeof cal.pattern === "string" ? cal.pattern.trim() : "";
-    return cal.strength === "unknown" && (yongshen === "" || yongshen === "系统未定") && (pattern === "" || pattern === "待复核格局");
+    return isSentinelYongshen(cal) && isSentinelPattern(cal);
   }
-  function pickAuthoritativeCalibration(inputObj) {
+  function calSignature(cal) {
+    if (!cal || typeof cal !== "object") return "";
+    return [calFieldText(cal.strength), calFieldText(cal.yongshen), calFieldText(cal.tiaohou), calFieldText(cal.tongguan), calFieldText(cal.pattern)].join("¦");
+  }
+  function calibrationSources(inputObj) {
     var chart = (inputObj && inputObj.chart) || {};
     var analysis = chart.baziAnalysis || {};
     var rawAnalysis = (chart.raw && chart.raw.baziAnalysis) || {};
-    var candidates = [inputObj && inputObj.systemCalibration, chart.calibration, analysis.systemCalibration, rawAnalysis.systemCalibration];
+    return [inputObj && inputObj.systemCalibration, chart.calibration, analysis.systemCalibration, rawAnalysis.systemCalibration];
+  }
+  function pickAuthoritativeCalibration(inputObj) {
+    var candidates = calibrationSources(inputObj).filter(function (cal) {
+      return cal && typeof cal === "object" && !isPlaceholderCalibration(cal);
+    });
+    if (!candidates.length) return null;
+    // 交叉印证：同一套值被多个来源一致持有时优先于单来源（变体 (3) 里存档
+    // 集 2 票胜过实时重算的 1 票）；票数相同时按来源优先级取先者（与 v1 的
+    // 候选顺序一致：systemCalibration → chart.calibration → 存档 systemCalibration）。
+    var best = null;
+    var bestVotes = -1;
     for (var i = 0; i < candidates.length; i += 1) {
-      if (candidates[i] && typeof candidates[i] === "object" && !isPlaceholderCalibration(candidates[i])) return candidates[i];
+      var signature = calSignature(candidates[i]);
+      var votes = 0;
+      for (var j = 0; j < candidates.length; j += 1) {
+        if (calSignature(candidates[j]) === signature) votes += 1;
+      }
+      if (votes > bestVotes) { best = candidates[i]; bestVotes = votes; }
     }
-    return null;
+    return best;
+  }
+  function calibrationVoteCount(inputObj, authoritative, storedOnly) {
+    var chart = (inputObj && inputObj.chart) || {};
+    var analysis = chart.baziAnalysis || {};
+    var rawAnalysis = (chart.raw && chart.raw.baziAnalysis) || {};
+    var sources = storedOnly
+      ? [chart.calibration, analysis.systemCalibration, rawAnalysis.systemCalibration]
+      : calibrationSources(inputObj);
+    var signature = calSignature(authoritative);
+    return sources.filter(function (cal) {
+      return cal && typeof cal === "object" && !isPlaceholderCalibration(cal) && calSignature(cal) === signature;
+    }).length;
   }
   function rebuildManualPattern(calibration, chart) {
     var labels = { strong: "偏旺", weak: "偏弱", from_strong: "从强", from_weak: "从弱", unknown: "系统未定" };
@@ -9355,25 +9437,47 @@ function makeExcerpt(content, terms, maxLen) {
     if (!chart || typeof chart !== "object") return input;
     var analysis = chart.baziAnalysis;
     var rawAnalysis = chart.raw && chart.raw.baziAnalysis;
-    var needsRepair = isPlaceholderCalibration(input.calibration)
-      || isPlaceholderCalibration(chart.calibration)
-      || (analysis && isPlaceholderCalibration(analysis.calibration))
-      || (rawAnalysis && isPlaceholderCalibration(rawAnalysis.calibration));
-    if (!needsRepair) return input;
     var authoritative = pickAuthoritativeCalibration(input);
-    if (!authoritative) return input;
+    if (!authoritative) return input; // 全盘只有占位校准：无准值可依，原样放行
+    var authSig = calSignature(authoritative);
+    var corroborated = calibrationVoteCount(input, authoritative, false) >= 2;
+    var storedConsensus = calibrationVoteCount(input, authoritative, true) >= 2;
+    // 逐副本判定可否统一到准值：
+    //  - 占位壳（喜用+格局皆哨兵）：可统一（v1 语义 + 变体 (1)）；
+    //  - payload.systemCalibration 槽位：它不是用户数据，而是渲染层每次打开
+    //    实时重算的推断值；仅当存档侧已形成共识（≥2 处存档一致）时才让它
+    //    让位给存档共识（变体 (3)），且它自身带 manualAdjusted 时不动；
+    //  - 其余副本：仅当准值已被交叉印证、且副本自身仍带着未定哨兵字段
+    //    （如格局仍写着“待复核格局”的旧推断快照，变体 (2)）时才统一；
+    //    字段全部具体而与准值不同的副本 = 真实人工校准或真实冲突，保留。
+    function isReplaceable(cal, isLiveSystemSlot) {
+      if (!cal || typeof cal !== "object") return false;
+      if (calSignature(cal) === authSig) return false;
+      if (isPlaceholderCalibration(cal)) return true;
+      if (isLiveSystemSlot) return storedConsensus && cal.manualAdjusted !== true;
+      return corroborated && hasSentinelField(cal);
+    }
+    var needsRepair = isReplaceable(input.calibration, false)
+      || isReplaceable(input.systemCalibration, true)
+      || isReplaceable(chart.calibration, false)
+      || isReplaceable(analysis && analysis.calibration, false)
+      || isReplaceable(analysis && analysis.systemCalibration, false)
+      || isReplaceable(rawAnalysis && rawAnalysis.calibration, false);
+    if (!needsRepair) return input;
     var cloned;
     try { cloned = JSON.parse(JSON.stringify(input)); } catch (error) { return input; }
     var cChart = cloned.chart || {};
     var cAnalysis = cChart.baziAnalysis;
     var cRawAnalysis = cChart.raw && cChart.raw.baziAnalysis;
-    if (isPlaceholderCalibration(cloned.calibration)) {
+    if (isReplaceable(cloned.calibration, false)) {
       cloned.calibration = Object.assign({}, authoritative);
       if (typeof cloned.manualPattern === "string") cloned.manualPattern = rebuildManualPattern(cloned.calibration, cChart);
     }
-    if (isPlaceholderCalibration(cChart.calibration)) cChart.calibration = Object.assign({}, authoritative);
-    if (cAnalysis && isPlaceholderCalibration(cAnalysis.calibration)) cAnalysis.calibration = Object.assign({}, authoritative);
-    if (cRawAnalysis && isPlaceholderCalibration(cRawAnalysis.calibration)) cRawAnalysis.calibration = Object.assign({}, authoritative);
+    if (isReplaceable(cloned.systemCalibration, true)) cloned.systemCalibration = Object.assign({}, authoritative);
+    if (isReplaceable(cChart.calibration, false)) cChart.calibration = Object.assign({}, authoritative);
+    if (cAnalysis && isReplaceable(cAnalysis.calibration, false)) cAnalysis.calibration = Object.assign({}, authoritative);
+    if (cAnalysis && isReplaceable(cAnalysis.systemCalibration, false)) cAnalysis.systemCalibration = Object.assign({}, authoritative);
+    if (cRawAnalysis && isReplaceable(cRawAnalysis.calibration, false)) cRawAnalysis.calibration = Object.assign({}, authoritative);
     return cloned;
   }
 
