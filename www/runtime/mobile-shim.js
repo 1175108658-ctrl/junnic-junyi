@@ -9481,6 +9481,21 @@ function makeExcerpt(content, terms, maxLen) {
     return cloned;
   }
 
+  // 过三关单次调用预算：480 秒（LATENCY 修复）。gpt-6.2-sol 经 kldai 生成完整
+  // 核验清单实测超过核心默认 240 秒（真机看门狗在 240000ms 触发），而同一负载
+  // 在 PC + DeepSeek 上不到 60 秒——慢在模型生成侧，不在载荷。只给 three_pass
+  // 阶段在调用点单独放宽：requestRelayCompletionWithFactReview 会把 options
+  // 透传给生成调用与事实复核调用（复核为 { ...options, retries: 0 }），两跳
+  // 各 480 秒；shim 看门狗与原生 connect/read 都取同一个 timeoutMs，自动同
+  // 步。渲染层竞速已同步抬到 9.8e5（960 秒链 + 20 秒边际）。其余阶段
+  // （follow_up、通用解读）不传 options，仍走 AI_TIMEOUTS.defaultRequestMs
+  // 240 秒；正式报告的分段预算（360/300/420 秒）与 testAiSettings 的 15 秒
+  // 各有独立常量，不受影响。
+  var THREE_PASS_REQUEST_TIMEOUT_MS = 48e4;
+  function threePassRequestOptions(inputObj) {
+    return inputObj && inputObj.phase === "three_pass" ? { timeoutMs: THREE_PASS_REQUEST_TIMEOUT_MS } : void 0;
+  }
+
   // ---------- 解读入口（与桌面 ai:interpret-bazi / ai:interpret-chart 处理器等价） ----------
   async function interpretBaziShim(input) {
     var settings = getAiSettingsShim();
@@ -9510,7 +9525,7 @@ function makeExcerpt(content, terms, maxLen) {
     var content = await requestRelayCompletionWithFactReview(settings, [
       { role: "system", content: buildAiSystemPrompt("bazi", settings.style, settings.depth) },
       { role: "user", content: buildAiUserPrompt("bazi", settings.useLibrary, settings.usePersonalRules, inputObj) }
-    ], "bazi");
+    ], "bazi", threePassRequestOptions(inputObj));
     return { content: sanitizeAiContent(content) };
   }
 
@@ -9543,7 +9558,7 @@ function makeExcerpt(content, terms, maxLen) {
     var content = await requestRelayCompletionWithFactReview(settings, [
       { role: "system", content: buildAiSystemPrompt(system, settings.style, settings.depth) },
       { role: "user", content: buildAiUserPrompt(system, settings.useLibrary, settings.usePersonalRules, inputObj) }
-    ], system);
+    ], system, threePassRequestOptions(inputObj));
     return { content: sanitizeAiContent(content) };
   }
 

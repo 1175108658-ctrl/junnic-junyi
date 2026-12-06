@@ -45507,7 +45507,7 @@ function BaziWorkspace({
       followUpCount: followUps.length
     };
     try {
-      const result = await withUiTimeout(interpretBazi(payload), 5e5, "过三关请求超时，已停止加载。请检查 AI 设置、网络或模型权限后重试。");
+      const result = await withUiTimeout(interpretBazi(payload), 9.8e5, "过三关请求超时，已停止加载。请检查 AI 设置、网络或模型权限后重试。");
       const threePassContent = sanitizeAiText$2(result?.content || "AI 未返回三关结果。");
       const checks = normalizeThreePassResult$2(threePassContent, activeChart);
       setThreePassChecks(checks);
