@@ -73,4 +73,55 @@
   .shell .topbar {
     box-shadow: 0 1px 0 rgba(60, 48, 20, 0.12) !important;
   }
+
+  /* 4) v4 round 2 — straggler ambient animations the first list missed:
+        .dashboard-orbit::before (same rotating plate family as ::after),
+        and the Dayan entrance scene: a full-screen background-position
+        drift (26s) plus a 116%-wide blur(18px) mist layer sliding for 58s.
+        Both are pure atmosphere; the entrance photo itself stays.
+        Functional loops (spin, casting/moving rows, thinking and streaming
+        indicators, formal-progress sweep) are still deliberately kept. */
+  .shell .dashboard-orbit::before,
+  .dayan-shell.is-entrance .dayan-entry,
+  .dayan-shell.is-entrance .dayan-entry::after {
+    animation: none !important;
+  }
+  .dayan-shell.is-entrance .dayan-entry::after {
+    filter: none !important;
+  }
+
+  /* 5) v4 round 2 — background-attachment: fixed forces the browser to
+        repaint the cover photo on every scroll frame (the workspace,
+        workspace-scroll and client-library backgrounds all use
+        `center / cover fixed`). Scroll attachment paints the same image
+        once with the content. (mobile-app.css additionally retires the
+        photo from these surfaces entirely; this rule keeps the perf win
+        even where the photo remains, e.g. the sidebar layer.) */
+  .shell .workspace,
+  .shell .workspace-scroll,
+  .shell .client-library-page,
+  .shell .sidebar {
+    background-attachment: scroll !important;
+  }
+
+  /* 6) v4 round 2 — flatten stacked box-shadows on repeated card classes.
+        The two bundles carry 269 box-shadow declarations in 203 distinct
+        values, many of them 2-4 layer stacks (inset highlight + drop +
+        glow). One layer cannot stack-blur like backdrop-filter, but 19
+        shadow rules hit .panel alone and every card repaints its stack on
+        each page switch. All repeated card classes get the single subtle
+        shadow token that mobile-app.css uses (--app-shadow value), so the
+        perf cut and the reskin agree. */
+  .shell .panel,
+  .shell .stat,
+  .shell .rule-card,
+  .shell .deep-rule-block,
+  .shell .deep-rule-source,
+  .shell .account-dialog,
+  .shell .follow-bubble,
+  .shell .library-row,
+  .shell .three-pass-thread-item,
+  .shell .daliuren-three-pass-item {
+    box-shadow: 0 1px 3px rgba(62, 50, 24, 0.07) !important;
+  }
 }

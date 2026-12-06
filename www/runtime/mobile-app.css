@@ -1,0 +1,446 @@
+/* Jun易·源 mobile-app.css — v4「像个正经 App」外壳重塑（reskin of chrome/surfaces only）
+ * 加载方式：由 runtime/mobile-shim.js 在 mobile-adapt.css 之后注入 <head> 末尾，
+ * 是全部样式里最后加载的一份，同等优先级下以本文件为准。
+ * 加载顺序全景：assets/index-*.css → runtime/*.css → mobile-perf.css（index.html）
+ * → commercial-polish.css（主包 boot 动态注入）→ mobile-adapt.css → 本文件。
+ * 范围：只改外壳与表面（背景、顶栏、卡片、标签栏、表单观感、字号节奏、触感），
+ * 不改 DOM、不改布局结构（布局已由 mobile-adapt.css 处理）、不改品牌配色
+ * （金 #a77b2e/#b58b3d、青 #2c8d8d 系，沿用主题变量里已有的色相，只去掉透明度）。
+ * 每条规则都注明它治的「网页感」问题。审计与取舍全文见 V4.md。
+ */
+
+@media (max-width: 900px), (pointer: coarse) {
+
+  /* ================= 0. App 设计令牌 =================
+   * 网页感来源：主题变量 --surface/--jy-paper/--j-surface 全是 0.44–0.56 的
+   * 半透明值（assets 主 CSS 末尾「Luan-gold」变量块），全站 149 处 var() 引用
+   * 都跟着透出底下的龙眼照片。这里在小屏把同一批变量钉成同色相的不透明值，
+   * 一处修改、全站表面落地；深色主题同理（用其深色变量块的原色相）。
+   */
+  .shell.visual-suzhang {
+    --app-bg: #eceade;
+    --app-surface: #fffef9;
+    --app-surface-2: #f6f3ea;
+    --app-hairline: rgba(79, 59, 39, 0.14);
+    --app-radius: 12px;
+    --app-shadow: 0 1px 3px rgba(62, 50, 24, 0.07);
+    --surface: #fffef9;
+    --surface-2: #f6f3ea;
+    --surface-hover: #fbf8ef;
+    --bg-2: #faf8f1;
+    --jy-paper: #fffef9;
+    --jy-paper-muted: #f6f3ea;
+    --j-surface: #fffef9;
+    --j-surface-2: #f6f3ea;
+    --divination-panel: #fffef9;
+    --divination-panel-soft: #f6f3ea;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell.visual-suzhang.theme-dark {
+    --app-bg: #131415;
+    --app-surface: #232423;
+    --app-surface-2: #2f2f2e;
+    --app-hairline: rgba(231, 220, 198, 0.16);
+    --surface: #232423;
+    --surface-2: #2f2f2e;
+    --surface-hover: #3a3937;
+    --bg-2: #1a1b1c;
+    --jy-paper: #232423;
+    --jy-paper-muted: #2b2b2a;
+    --j-surface: #232423;
+    --j-surface-2: #2f2f2e;
+    --divination-panel: #202120;
+    --divination-panel-soft: #2f2f2e;
+    --sidebar-bg: #101211;
+  }
+
+  /* ================= 1. 内容区实底（照片退出内容层） =================
+   * 网页感来源：.workspace / .workspace-scroll / .client-library-page 三层
+   * 都铺了 `url(dragon-eye-bg.jpg) center/cover fixed !important`，整页内容
+   * 永远浮在一张忙碌的照片上，卡片再半透明，照片从每个缝里透出来。
+   * 取舍：照片在结构上只存在于这几个「环境层」，没有独立的 hero 图层可保留
+   * （首页 hero 的山水/卦象是纯 CSS 渐变与字形艺术，不依赖这张照片，不受影响；
+   * 大衍入口的整屏场景图是独立页面，保留）。故内容层一律实底 --app-bg，
+   * 照片退出内容层。原规则带 !important，这里同特异性 + 更晚加载胜出。
+   */
+  .shell {
+    background: var(--app-bg);
+  }
+  .shell.visual-suzhang .workspace,
+  .shell.visual-suzhang .workspace-scroll,
+  .shell.visual-suzhang .client-library-page {
+    background: var(--app-bg) !important;
+  }
+  /* 深色主题还有一层 ::before 照片层，一并关掉 */
+  .shell.visual-suzhang .workspace::before {
+    background: none !important;
+  }
+
+  /* ================= 2. 顶栏 = 导航栏 =================
+   * 网页感来源：顶栏是 rgba(250,249,243,0.64) 的半透明条压在照片上，
+   * commercial-polish 还给它加了一条渐变装饰线（::after）和 color-mix 透底。
+   * 改为实底 + 一条发丝分隔线 + 导航栏字阶（17px 半粗）。标题下的简介段
+   * 在小屏已被原样式隐藏，正好是导航栏形态，不动。
+   */
+  .shell.visual-suzhang .topbar {
+    background: var(--app-surface) !important;
+    border-bottom: 1px solid var(--app-hairline) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .shell.visual-suzhang .topbar::after {
+    display: none !important;
+  }
+  .shell.visual-suzhang .topbar h1 {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  /* ================= 3. 卡片体系统一 =================
+   * 网页感来源：全站圆角有 8/7/6/5px 等六七种（主 CSS 里 border-radius
+   * 字面量 8px×70、6px×63、7px×31、5px×20…），阴影 203 种取值层层叠。
+   * 统一为 12px 圆角 + 单层令牌阴影 + 发丝边色（无边框的卡片 border-color
+   * 不产生视觉效果，无副作用）。阴影值与 mobile-perf.css 的压平令牌一致，
+   * 两份文件不打架。
+   */
+  .shell.visual-suzhang :is(.panel, .stat, .compact-card, .module-button,
+    .workflow-band, .library-health, .ledger-card, .rule-card, .client-row,
+    .library-source-item, .delivery-card, .deep-rule-block, .deep-rule-source,
+    .account-dialog, .follow-bubble, .workflow-message) {
+    border-radius: var(--app-radius);
+    border-color: var(--app-hairline);
+    box-shadow: var(--app-shadow);
+  }
+  .health-metrics article {
+    border-radius: var(--app-radius);
+    border-color: var(--app-hairline);
+    box-shadow: var(--app-shadow);
+  }
+
+  /* ================= 4. 页面留白节奏 =================
+   * 网页感来源：内容区左右留白在小屏被压到 12px（主题小屏规则），
+   * 与卡片内 16px 内边距不成节奏。统一回 App 常规的 16px 页边距
+   * （特异性与原 12px 规则同级、更晚加载胜出）。
+   */
+  .shell.visual-suzhang .workspace .workspace-scroll {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* ================= 5. 底部标签栏 = iOS Tab Bar =================
+   * 网页感来源：commercial-polish ≤900 把 nav button 的文字标签
+   * `> span { display: none }` 藏了，只剩一排来历不明的图标块；
+   * 栏身无顶部分隔线（border: 0 !important），选中态是浅色字、看不出品牌色。
+   * DOM 里标签 span 本来就有（导航数据自带 label），纯 CSS 即可复活：
+   * 图标在上、10px 标签在下、选中项用品牌金 + 顶部金色指示线。
+   * 栏身底色 #0d1715 已是实底（commercial-polish），保留。
+   */
+  .shell.visual-suzhang .sidebar {
+    border-top: 1px solid rgba(102, 184, 176, 0.25) !important;
+    box-shadow: none !important;
+  }
+  .shell.visual-suzhang .sidebar nav button {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 54px;
+    padding: 5px 4px 3px;
+  }
+  .shell.visual-suzhang .sidebar nav button > svg {
+    flex: none;
+  }
+  .shell.visual-suzhang .sidebar nav button > span {
+    display: block !important;
+    font-size: 10px;
+    line-height: 1.15;
+    letter-spacing: 0;
+    white-space: nowrap;
+    max-width: 64px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* 未选中：压暗一档；选中：品牌金（原「最终修正」规则用 !important 钉了
+     #aab9b2 / #f5f1df，这里同特异性 + 更晚加载 + !important 覆盖） */
+  .shell.visual-suzhang .sidebar nav button:not(.active) {
+    color: #93a89e !important;
+  }
+  .shell.visual-suzhang .sidebar nav button.active {
+    color: #f1cf82 !important;
+    background: rgba(198, 164, 92, 0.12) !important;
+    box-shadow: inset 0 2px 0 #e2c783 !important;
+  }
+
+  /* ================= 6. 网页感杀手（触感层） ================= */
+  /* 点按灰块：iOS 默认 tap 高亮是网页的标志之一，关掉 */
+  .shell, .shell * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 双击缩放延迟：可点元素统一 manipulation，点按即时响应 */
+  .shell :is(button, a, input, select, textarea, label, summary) {
+    touch-action: manipulation;
+  }
+  /* 滚动边界：壳层不橡皮筋露出底色，内层滚动容器边界自止 + 惯性滚动 */
+  .shell {
+    overscroll-behavior: none;
+  }
+  .shell .workspace-scroll,
+  .shell .panel--settings,
+  .shell .deep-rule-browser,
+  .shell .sidebar nav {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* 界面框架不可选字（像网页能拖选标题是网页感）；正文/报告区不限制，照常可选 */
+  .shell .topbar,
+  .shell .sidebar,
+  .shell .brand,
+  .shell summary,
+  .shell .eyebrow {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* 按压反馈代替 hover：原样式只有 :hover 变色（触屏上是点后残留的假状态） */
+  .shell .button-row button:active,
+  .shell .command-row button:active,
+  .shell .topbar-actions button:active,
+  .shell .sidebar nav button:active {
+    opacity: 0.7;
+  }
+}
+
+/* 无 hover 的设备上，悬停样式只会留下点按后的残影，中和掉导航的 hover 底色 */
+@media (hover: none) {
+  .shell.visual-suzhang nav button:hover:not(.active) {
+    background: transparent;
+    border-color: transparent;
+  }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+
+  /* ================= 7. 字阶收束 =================
+   * 网页感来源：首页 hero 标题在主题里有 24–48px 共 9 个版本互相覆盖，
+   * 是桌面落地页的展示字号；App 里页标题应在 20–23px 一档。
+   */
+  .shell.visual-suzhang .workspace .dashboard-hero-copy h2 {
+    font-size: 23px !important;
+    line-height: 1.3;
+  }
+  .shell.visual-suzhang :is(.system-hero-content h2, .management-hero h2,
+    .messages-hero h2, .client-dossier-head h2, .account-dialog-brand h2) {
+    font-size: 20px;
+  }
+  /* 区块标题 16–17px 半粗：设置区头、规则详情题 */
+  .shell.visual-suzhang .settings-section > header strong {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .shell.visual-suzhang .deep-rule-detail h3 {
+    font-size: 17px;
+  }
+  /* 正文/报告文本：解读正文原为 13px（桌面密集排版），抬到 15px/1.75 行高 */
+  .shell .workflow-message-body {
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .shell .thread-body {
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+}
+
+@media (max-width: 600px) {
+
+  /* ================= 8. 表单 = 分组列表（AI 设置 / 规则工坊） =================
+   * 网页感来源：设置页是一长列「标签 + 控件」顺排到底、只有底发丝线分隔，
+   * 是文档表单不是设置页。改为 iOS 分组列表：每个 settings-section 是一张
+   * 实底卡，卡内行距统一；标签 13px 在控件上方（原 11.5px 太小太灰）。
+   */
+  .shell.visual-suzhang .settings-section {
+    background: var(--app-surface);
+    border: 1px solid var(--app-hairline);
+    border-radius: var(--app-radius);
+    box-shadow: var(--app-shadow);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .shell.visual-suzhang .settings-section > label {
+    font-size: 13px;
+    font-weight: 500;
+    gap: 8px;
+  }
+  /* 控件：44px 高、10px 圆角、实底（原为 var(--sz-r-sm)=6px 圆角的紧凑桌面控件） */
+  .shell.visual-suzhang .settings-section :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-height: 44px;
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: var(--app-surface);
+    border-color: var(--app-hairline);
+  }
+  /* 开关行（使用资料库 / 使用个人规则）：原 suzhang 规则只写了
+     grid-template-columns: 18px 1fr 却没在本规则内确立网格列距，
+     真机上 16px 勾选框压住标题文字（jun 截图）。钉死为 26px 列 + 22px 勾选框
+     的标准设置行，整行 56px 高可点。 */
+  .shell.visual-suzhang .settings-toggle {
+    display: grid !important;
+    grid-template-columns: 26px minmax(0, 1fr) !important;
+    gap: 10px;
+    align-items: center;
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border-color: var(--app-hairline);
+    background: var(--app-surface-2);
+  }
+  .shell.visual-suzhang .settings-toggle input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    min-height: 22px;
+    margin: 0;
+  }
+  /* 勾选行（check-line）：行高与勾选框按手指尺寸 */
+  .shell .check-line label {
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .shell .check-line input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    min-height: 20px;
+  }
+  /* .toggle 拨动开关：原为 36×20 的桌面小开关，放大到 iOS 标准 51×31 */
+  .shell.visual-suzhang .toggle {
+    width: 51px;
+    height: 31px;
+    border-radius: 999px;
+    padding: 2px;
+    flex: none;
+  }
+  .shell.visual-suzhang .toggle span {
+    width: 27px;
+    height: 27px;
+  }
+  .shell.visual-suzhang .toggle.on span {
+    transform: translateX(20px);
+  }
+
+  /* ================= 9. 按钮体系 =================
+   * 网页感来源：主按钮只有 34px 高、7px 圆角，在按钮行里和次按钮等宽混排，
+   * 主次不分。内容区主按钮统一 48px 高 / 12px 圆角 / 16px 字；
+   * 按钮行内的主按钮整行宽（顶栏的主按钮不在 .workspace-scroll 内，不受影响）。
+   * 次按钮去掉叠层阴影，安静地坐在表面色上；其选中态配色由原规则管，不动。
+   */
+  .shell .workspace-scroll .primary,
+  .shell .account-dialog .primary {
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 16px;
+    box-shadow: var(--app-shadow);
+  }
+  .shell .workspace-scroll .button-row > .primary,
+  .shell .workspace-scroll .command-row > .primary {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .shell .settings-save.primary {
+    width: 100%;
+  }
+  .shell .button-row button,
+  .shell .command-row button {
+    min-height: 44px;
+    border-radius: 10px;
+    box-shadow: none;
+  }
+
+  /* ================= 10. 过三关复核流（八字/六爻/大六壬） =================
+   * jun 点名「UI 很难使用」。DOM 顺序实查（主包 JSX）：一条断语卡内依次是
+   * statement（断语）→ meta → detail×4（依据细行）→ button-row（对/部分/不对）
+   * → correction（修正输入）→ thread-note —— 判定按钮被四行依据推到卡片下半部，
+   * 离它要评的断语很远；且苏章主题把卡片本身剥成透明行（padding 15px 0 17px、
+   * background: transparent !important、无圆角），整条复核流是一篇长文。
+   * CSS 可解的部分（本节）：① 卡片恢复为紧凑实底卡；② 用 grid order 把判定
+   * 按钮行提到断语正下方（order 对 grid 子项有效，DOM 不动，桌面不受影响）；
+   * ③ 判定按钮三等分成分段控件；④ 修正/反馈输入做成整行内嵌字段；
+   * ⑤ 主操作按钮整行（第 9 节已覆盖本流的 .primary）。
+   * CSS 不可解、需改 DOM 的部分如实记在 V4.md，不在这里硬凑。
+   */
+  .shell.visual-suzhang .three-pass-thread-item,
+  .shell.visual-suzhang .daliuren-three-pass-item {
+    background: var(--app-surface) !important;
+    border: 1px solid var(--app-hairline) !important;
+    border-radius: var(--app-radius) !important;
+    padding: 12px !important;
+    gap: 8px !important;
+    box-shadow: var(--app-shadow);
+  }
+  .shell .three-pass-thread-list {
+    gap: 10px;
+  }
+  /* 断语本体：15px/1.55，是卡片的主角 */
+  .shell .three-pass-statement strong,
+  .shell .daliuren-three-pass-statement {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  /* 顺序重排：断语(1) → 判定(2) → 元信息(3) → 依据(4) → 修正(5) → 备注(6) */
+  .shell .three-pass-thread-item > .three-pass-statement,
+  .shell .daliuren-three-pass-item > .daliuren-three-pass-statement {
+    order: 1;
+  }
+  .shell .three-pass-thread-item > .button-row,
+  .shell .daliuren-three-pass-item > .button-row {
+    order: 2;
+    padding-top: 10px;
+    border-top: 1px solid var(--app-hairline);
+  }
+  .shell .three-pass-thread-item > .three-pass-meta,
+  .shell .daliuren-three-pass-item > .three-pass-meta {
+    order: 3;
+  }
+  .shell .three-pass-thread-item > .three-pass-detail,
+  .shell .daliuren-three-pass-item > .three-pass-detail {
+    order: 4;
+  }
+  .shell .three-pass-thread-item > .three-pass-correction,
+  .shell .daliuren-three-pass-item > .three-pass-correction {
+    order: 5;
+  }
+  .shell .three-pass-thread-item > .thread-note,
+  .shell .daliuren-three-pass-item > .thread-note {
+    order: 6;
+  }
+  .shell .three-pass-thread-item > .workflow-retry-action,
+  .shell .daliuren-three-pass-item > .workflow-retry-action {
+    order: 7;
+  }
+  /* 判定按钮：三等分分段控件，44px 高（选中态配色仍由原规则负责） */
+  .shell .three-pass-thread-item .button-row.compact,
+  .shell .daliuren-three-pass-item .button-row.compact {
+    display: flex;
+    gap: 8px;
+  }
+  .shell .three-pass-thread-item .button-row.compact button,
+  .shell .daliuren-three-pass-item .button-row.compact button {
+    flex: 1 1 0;
+    min-height: 44px;
+    border-radius: 10px;
+  }
+  /* 修正 / 验命反馈输入：整行内嵌字段，不再是散在文末的裸输入框 */
+  .shell .three-pass-correction :is(input, textarea),
+  .shell .thread-note :is(input, textarea) {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--app-hairline);
+    border-radius: 10px;
+    background: var(--app-surface-2);
+  }
+  .shell .three-pass-correction textarea,
+  .shell .thread-note textarea {
+    min-height: 64px;
+  }
+}

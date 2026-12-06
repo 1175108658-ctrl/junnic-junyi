@@ -100,6 +100,15 @@
     document.head.appendChild(adaptLink);
   } catch (error) { /* 样式注入失败不影响应用功能 */ }
 
+  // ---------- v4 App 化外壳样式（在 mobile-adapt.css 之后注入，级联最末位） ----------
+  try {
+    var appLink = document.createElement("link");
+    appLink.rel = "stylesheet";
+    appLink.href = "./runtime/mobile-app.css";
+    appLink.setAttribute("data-junyi-mobile-app", "1");
+    document.head.appendChild(appLink);
+  } catch (error) { /* 样式注入失败不影响应用功能 */ }
+
   // ---------- 正式报告进度（本地回调版 onFormalProgress） ----------
   var progressSubscribers = new Set();
   function onFormalProgress(callback) {
@@ -9298,10 +9307,80 @@ function makeExcerpt(content, terms, maxLen) {
   const end = Math.min(text.length, start + maxLen);
   return text.slice(start, end);
 }
+  // ---------- 八字校准占位值修复 ----------
+  // PC v2 层会把“未校准”占位校准 {strength:"unknown", yongshen:"系统未定",
+  // tiaohou:"待按节令复核", tongguan:"待按制化关系复核", pattern:"待复核格局"}
+  // 存进 chart.baziAnalysis.calibration。导入的盘在手机上打开时，渲染层的恢复
+  // effect 会把这份占位校准写进 payload.calibration（在提示词里被标为最高优先
+  // 级“人工校准”），而 payload.systemCalibration 与 chart.calibration 里却是
+  // 系统推断的真实校准 — 同一命名字段（旺衰/格局/喜用/调候/通关）两套值同时
+  // 进入提示词，模型按排盘事实边界第五条只能回“输入字段存在冲突，请回到起盘
+  // 页核对”，过三关遂退化为一条假条目。桌面端首次运行时盘上还没有
+  // baziAnalysis，payload.calibration 就等于系统推断值，过三关正常；这里按
+  // 同一语义修复：占位校准一律让位给同盘的系统推断校准。真实人工校准（带具
+  // 体旺衰/喜用取值）不是占位，不受影响；盘面事实字段（四柱/时间/大运等）
+  // 一概不动；若全盘只有占位校准（无任何推断值可依），保持原样不替模型下结论。
+  function isPlaceholderCalibration(cal) {
+    if (!cal || typeof cal !== "object") return false;
+    var yongshen = typeof cal.yongshen === "string" ? cal.yongshen.trim() : "";
+    var pattern = typeof cal.pattern === "string" ? cal.pattern.trim() : "";
+    return cal.strength === "unknown" && (yongshen === "" || yongshen === "系统未定") && (pattern === "" || pattern === "待复核格局");
+  }
+  function pickAuthoritativeCalibration(inputObj) {
+    var chart = (inputObj && inputObj.chart) || {};
+    var analysis = chart.baziAnalysis || {};
+    var rawAnalysis = (chart.raw && chart.raw.baziAnalysis) || {};
+    var candidates = [inputObj && inputObj.systemCalibration, chart.calibration, analysis.systemCalibration, rawAnalysis.systemCalibration];
+    for (var i = 0; i < candidates.length; i += 1) {
+      if (candidates[i] && typeof candidates[i] === "object" && !isPlaceholderCalibration(candidates[i])) return candidates[i];
+    }
+    return null;
+  }
+  function rebuildManualPattern(calibration, chart) {
+    var labels = { strong: "偏旺", weak: "偏弱", from_strong: "从强", from_weak: "从弱", unknown: "系统未定" };
+    var parts = [
+      calibration && calibration.strength && calibration.strength !== "unknown" ? "旺衰校准：" + (labels[calibration.strength] || String(calibration.strength)) : "",
+      calibration && calibration.yongshen ? "喜用神：" + calibration.yongshen : "",
+      calibration && calibration.tiaohou ? "调候候选：" + calibration.tiaohou : "",
+      calibration && calibration.tongguan ? "通关候选：" + calibration.tongguan : "",
+      calibration && calibration.pattern ? "格局：" + calibration.pattern : "",
+      (chart && chart.manualReview && Array.isArray(chart.manualReview.disputedPatterns) && chart.manualReview.disputedPatterns[0]) || "",
+      (chart && Array.isArray(chart.patternCandidates) && chart.patternCandidates[0] && chart.patternCandidates[0].name) || ""
+    ];
+    return parts.filter(Boolean).join("；");
+  }
+  function normalizeBaziInterpretInput(input) {
+    if (!input || typeof input !== "object") return input;
+    var chart = input.chart;
+    if (!chart || typeof chart !== "object") return input;
+    var analysis = chart.baziAnalysis;
+    var rawAnalysis = chart.raw && chart.raw.baziAnalysis;
+    var needsRepair = isPlaceholderCalibration(input.calibration)
+      || isPlaceholderCalibration(chart.calibration)
+      || (analysis && isPlaceholderCalibration(analysis.calibration))
+      || (rawAnalysis && isPlaceholderCalibration(rawAnalysis.calibration));
+    if (!needsRepair) return input;
+    var authoritative = pickAuthoritativeCalibration(input);
+    if (!authoritative) return input;
+    var cloned;
+    try { cloned = JSON.parse(JSON.stringify(input)); } catch (error) { return input; }
+    var cChart = cloned.chart || {};
+    var cAnalysis = cChart.baziAnalysis;
+    var cRawAnalysis = cChart.raw && cChart.raw.baziAnalysis;
+    if (isPlaceholderCalibration(cloned.calibration)) {
+      cloned.calibration = Object.assign({}, authoritative);
+      if (typeof cloned.manualPattern === "string") cloned.manualPattern = rebuildManualPattern(cloned.calibration, cChart);
+    }
+    if (isPlaceholderCalibration(cChart.calibration)) cChart.calibration = Object.assign({}, authoritative);
+    if (cAnalysis && isPlaceholderCalibration(cAnalysis.calibration)) cAnalysis.calibration = Object.assign({}, authoritative);
+    if (cRawAnalysis && isPlaceholderCalibration(cRawAnalysis.calibration)) cRawAnalysis.calibration = Object.assign({}, authoritative);
+    return cloned;
+  }
+
   // ---------- 解读入口（与桌面 ai:interpret-bazi / ai:interpret-chart 处理器等价） ----------
   async function interpretBaziShim(input) {
     var settings = getAiSettingsShim();
-    var inputObj = input;
+    var inputObj = normalizeBaziInterpretInput(input);
     if (inputObj && inputObj.phase === "final") {
       var progressContext = getFormalProgressContext(inputObj);
       try {
@@ -9326,7 +9405,7 @@ function makeExcerpt(content, terms, maxLen) {
     if (inputObj && inputObj.phase === "follow_up") await verifyFormalReportFollowUp("bazi", inputObj);
     var content = await requestRelayCompletionWithFactReview(settings, [
       { role: "system", content: buildAiSystemPrompt("bazi", settings.style, settings.depth) },
-      { role: "user", content: buildAiUserPrompt("bazi", settings.useLibrary, settings.usePersonalRules, input) }
+      { role: "user", content: buildAiUserPrompt("bazi", settings.useLibrary, settings.usePersonalRules, inputObj) }
     ], "bazi");
     return { content: sanitizeAiContent(content) };
   }
@@ -9334,7 +9413,7 @@ function makeExcerpt(content, terms, maxLen) {
   async function interpretChartShim(input) {
     var system = input && (input.system === "liuyao" || input.system === "daliuren") ? input.system : "bazi";
     var settings = getAiSettingsShim();
-    var inputObj = input;
+    var inputObj = system === "bazi" ? normalizeBaziInterpretInput(input) : input;
     if (inputObj && inputObj.phase === "final") {
       var progressContext = getFormalProgressContext(inputObj);
       try {
@@ -9359,7 +9438,7 @@ function makeExcerpt(content, terms, maxLen) {
     if (inputObj && inputObj.phase === "follow_up") await verifyFormalReportFollowUp(system, inputObj);
     var content = await requestRelayCompletionWithFactReview(settings, [
       { role: "system", content: buildAiSystemPrompt(system, settings.style, settings.depth) },
-      { role: "user", content: buildAiUserPrompt(system, settings.useLibrary, settings.usePersonalRules, input) }
+      { role: "user", content: buildAiUserPrompt(system, settings.useLibrary, settings.usePersonalRules, inputObj) }
     ], system);
     return { content: sanitizeAiContent(content) };
   }

@@ -41460,15 +41460,29 @@ const clashPairs = {
   巳: "亥",
   亥: "巳"
 };
+// v4 perf memo: readStore() used to JSON.parse + normalize + JSON.stringify the
+// entire store on every localApi call (26 call sites). After the 4.4 MB backup
+// import that is a full parse+serialize of ~4.4 MB per call. The parsed store is
+// now memoized, keyed by the exact localStorage string it was built from: any
+// write that bypasses writeStore (the shim's saveChartWorkspace writes the key
+// directly, importData, another context) changes the string and self-invalidates
+// the memo on the next read. Semantics audit: every mutating localApi method
+// follows read -> mutate -> writeStore; writeStore refreshes the memo when
+// handed the memoized object itself and drops it for foreign objects.
+let storeMemoRaw = null;
+let storeMemoStore = null;
 function readStore() {
   const raw = localStorage.getItem(storageKey);
   if (!raw) {
     writeStore(initialStore);
     return structuredClone(initialStore);
   }
+  if (storeMemoStore !== null && raw === storeMemoRaw) return storeMemoStore;
   const store = normalizeStore(JSON.parse(raw));
   const serialized = JSON.stringify(store);
   if (serialized !== raw) localStorage.setItem(storageKey, serialized);
+  storeMemoRaw = serialized;
+  storeMemoStore = store;
   return store;
 }
 function normalizeStore(store) {
@@ -41489,7 +41503,14 @@ function normalizeStore(store) {
   };
 }
 function writeStore(store) {
-  localStorage.setItem(storageKey, JSON.stringify(store));
+  const serialized = JSON.stringify(store);
+  localStorage.setItem(storageKey, serialized);
+  if (store === storeMemoStore) {
+    storeMemoRaw = serialized;
+  } else {
+    storeMemoRaw = null;
+    storeMemoStore = null;
+  }
 }
 function createId(prefix) {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
