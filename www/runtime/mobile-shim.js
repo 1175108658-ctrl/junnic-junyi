@@ -9587,6 +9587,246 @@ function makeExcerpt(content, terms, maxLen) {
     return inputObj && inputObj.phase === "three_pass" ? { timeoutMs: THREE_PASS_REQUEST_TIMEOUT_MS } : void 0;
   }
 
+  // ---------- 过三关输出结构修复（EMPTY-ITEMS-FIX） ----------
+  // 2026-12-07 v8 真机：过三关“已完成”、共 5 条（0/5），但每条只剩渲染层
+  // 兜底标题“验证点 N”——statement/evidence/timeWindow/domain/people/
+  // anchorFields 全空。机制：渲染层三个 normalizeThreePassResult 变体只认
+  // 一组固定键名（statement/text/content、evidence/basis、timeWindow/
+  // time/yearRange、domain、people/person/detail、anchorFields、confidence、
+  // whyThisIsNotGeneric/specificity、ifWrongReconsider/reconsider），并从
+  // 顶层数组或 items/checks/validations/verificationPoints（仅八字变体认
+  // 后者）里取条目。模型这次返回了 5 个对象组成的数组、却没用这组键名，
+  // 于是每条都落到兜底标题。同日早些时候同一模型、同一管线产出的冲突
+  // 条目键名齐全、渲染完整——是单次输出的键名漂移，可能出在生成调用，
+  // 也可能出在事实复核的纠正调用（复核一旦触发，其输出整体替换草稿，
+  // requestRelayCompletionWithFactReview 在本修复的上游，两条来源都被
+  // 这里兜住）。修复只作用于 phase === "three_pass" 的返回内容，在
+  // sanitizeAiContent 之后、交回渲染层之前执行（渲染层收到后还会过一遍
+  // 它自己的 sanitizeAiText，只删围栏与 *#` 字符，不动 JSON 结构），
+  // 三段式：
+  //  1. 规范直通：渲染层口径下每条都有可用 statement，且别名映射+折叠
+  //     捞不出任何新内容时，原文逐字节返回（与 PC 一致；冲突条目的输出
+  //     形状同样直通）。
+  //  2. 别名抢救：按宽口径别名表把漂移键名映射回规范键名重新序列化；
+  //     statement 仍缺时取条目内最长的剩余字符串值；映射后剩余的字段
+  //     折叠进 evidence，保证模型说的话一句不丢。
+  //  3. 原文兜底：抢救后仍无任何可用 statement 时，把原文的半角方括号
+  //     换成全角，使渲染层 tryParseJson 找不到任何可解析数组，落到它
+  //     自己的 tp_raw_0 分支，把模型原文当 evidence 展示，而不是空壳。
+  // 正式解读（phase=final 走另一条更早的返回路径）、follow_up 与无 phase
+  // 调用不经过这里。
+  var TP_FIELD_ALIASES = {
+    statement: ["statement", "text", "content", "claim", "assertion", "title", "point", "description", "summary", "heading", "conclusion", "断语", "验证点", "结论", "验证内容", "核验点", "核验内容", "事件", "判断"],
+    evidence: ["evidence", "basis", "reason", "reasoning", "grounds", "依据", "理由", "证据", "支撑依据"],
+    timeWindow: ["timeWindow", "time", "yearRange", "timeRange", "period", "when", "timeframe", "时间", "时间窗口", "时间范围", "年份", "时段", "应期", "发生时间"],
+    domain: ["domain", "field", "category", "area", "aspect", "领域", "类别", "方面", "范畴"],
+    people: ["people", "person", "detail", "who", "subject", "对象", "人物", "涉及人物", "相关人物"],
+    anchorFields: ["anchorFields", "anchors", "anchor", "fields", "锚点", "盘内锚点", "锚点字段", "依据字段"],
+    confidence: ["confidence", "confidenceLevel", "置信", "置信度", "把握"],
+    whyThisIsNotGeneric: ["whyThisIsNotGeneric", "specificity", "whyNotGeneric", "notGenericReason", "为何不是泛论", "为什么不是泛论", "非泛论理由", "具体性"],
+    ifWrongReconsider: ["ifWrongReconsider", "reconsider", "ifWrong", "fallback", "若不对", "如果不对", "不对时重估", "复核", "反推", "若不准"]
+  };
+  var TP_FIELD_ORDER = ["statement", "timeWindow", "domain", "people", "anchorFields", "evidence", "confidence", "whyThisIsNotGeneric", "ifWrongReconsider"];
+  // 结构性键名：不是内容，折叠时忽略（模型常按提示词给每条带 id）。
+  var TP_IGNORE_KEYS = { id: true, index: true, no: true, seq: true, number: true, verdict: true, correction: true, status: true, type: true, kind: true, checked: true };
+  // 渲染层不认的顶层包装键（八字变体额外认 verificationPoints，由调用方
+  // 以 allowVerificationPoints 区分；interpretChart 的两个渲染变体不认它）。
+  var TP_WRAPPER_KEYS = ["results", "list", "points", "data", "output", "threePassChecks", "checkItems", "verifications", "验证清单", "核验清单"];
+  function tpTextValue(value) {
+    if (value === null || value === undefined) return "";
+    if (typeof value === "string") return value.trim();
+    if (typeof value === "number" || typeof value === "boolean") return String(value);
+    if (Array.isArray(value)) {
+      return value.map(function (entry) { return tpTextValue(entry); }).filter(Boolean).join("、");
+    }
+    if (typeof value === "object") {
+      var innerKeys = ["statement", "text", "content", "description", "summary", "label", "name", "value", "title"];
+      for (var i = 0; i < innerKeys.length; i += 1) {
+        var inner = tpTextValue(value[innerKeys[i]]);
+        if (inner) return inner;
+      }
+      try { return JSON.stringify(value); } catch (error) { return ""; }
+    }
+    return "";
+  }
+  function tpFirstAliasValue(item, aliases) {
+    for (var i = 0; i < aliases.length; i += 1) {
+      var v = item[aliases[i]];
+      if (v !== null && v !== undefined) return { key: aliases[i], value: v };
+    }
+    return null;
+  }
+  // 渲染层口径的可见字段：只走它自己的回退链（?? 语义：仅 null/undefined
+  // 才让位）。statement 落到非字符串（对象会被渲染成 [object Object]、
+  // 空串会渲染成空标题）时按“不可用”处理，留给抢救。
+  function tpRendererView(item) {
+    var view = {};
+    if (typeof item === "string") {
+      if (item.trim()) view.statement = item.trim();
+      return view;
+    }
+    if (!item || typeof item !== "object" || Array.isArray(item)) return view;
+    function chain(a, b, c) {
+      if (a !== null && a !== undefined) return a;
+      if (b !== null && b !== undefined) return b;
+      return c;
+    }
+    var st = chain(item.statement, item.text, item.content);
+    if (typeof st === "string" && st.trim()) view.statement = st.trim();
+    else if (typeof st === "number") view.statement = String(st);
+    var ev = chain(item.evidence, item.basis);
+    if (tpTextValue(ev)) view.evidence = tpTextValue(ev);
+    var tw = chain(item.timeWindow, item.time, item.yearRange);
+    if (tpTextValue(tw)) view.timeWindow = tpTextValue(tw);
+    if (tpTextValue(item.domain)) view.domain = tpTextValue(item.domain);
+    var pp = chain(item.people, item.person, item.detail);
+    if (tpTextValue(pp)) view.people = tpTextValue(pp);
+    if (item.anchorFields !== null && item.anchorFields !== undefined && tpTextValue(item.anchorFields)) view.anchorFields = item.anchorFields;
+    if (item.confidence !== null && item.confidence !== undefined && String(item.confidence).trim() !== "") view.confidence = item.confidence;
+    var wg = chain(item.whyThisIsNotGeneric, item.specificity);
+    if (tpTextValue(wg)) view.whyThisIsNotGeneric = tpTextValue(wg);
+    var rc = chain(item.ifWrongReconsider, item.reconsider);
+    if (tpTextValue(rc)) view.ifWrongReconsider = tpTextValue(rc);
+    return view;
+  }
+  function tpSalvageItem(item) {
+    if (typeof item === "string") {
+      var s = item.trim();
+      return s ? { statement: s } : null;
+    }
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    var used = {};
+    var out = {};
+    TP_FIELD_ORDER.forEach(function (field) {
+      var hit = tpFirstAliasValue(item, TP_FIELD_ALIASES[field]);
+      if (!hit) return;
+      if (field === "anchorFields") {
+        if (Array.isArray(hit.value)) {
+          var arr = hit.value.map(function (v) { return tpTextValue(v); }).filter(Boolean);
+          if (arr.length) { out.anchorFields = arr; used[hit.key] = true; }
+        } else if (tpTextValue(hit.value)) {
+          out.anchorFields = tpTextValue(hit.value); used[hit.key] = true;
+        }
+        return;
+      }
+      if (field === "confidence") {
+        if ((typeof hit.value === "string" && hit.value.trim() !== "") || typeof hit.value === "number") {
+          out.confidence = hit.value; used[hit.key] = true;
+        }
+        return;
+      }
+      var text = tpTextValue(hit.value);
+      if (text) { out[field] = text; used[hit.key] = true; }
+    });
+    if (!out.statement) {
+      // 取条目内最长的剩余字符串值作 statement；排除已用键、结构键、
+      // 置信度类短词与纯数字——它们不是一句话。
+      var best = "";
+      var bestKey = null;
+      Object.keys(item).forEach(function (key) {
+        if (used[key] || TP_IGNORE_KEYS[key]) return;
+        var v = item[key];
+        if (typeof v !== "string") return;
+        var t = v.trim();
+        if (t.length < 2 || t.length <= best.length) return;
+        if (/^(high|medium|low|高|中|低|较高|较低|一般)$/i.test(t)) return;
+        if (/^\d+(\.\d+)?%?$/.test(t)) return;
+        best = t; bestKey = key;
+      });
+      if (bestKey) { out.statement = best; used[bestKey] = true; }
+    }
+    if (!out.statement) return null;
+    // 折叠：映射后剩余的字段（任意键名）并入 evidence，模型的话不丢。
+    var folds = [];
+    Object.keys(item).forEach(function (key) {
+      if (used[key] || TP_IGNORE_KEYS[key]) return;
+      var t = tpTextValue(item[key]);
+      if (t) folds.push(key + "：" + t);
+    });
+    if (folds.length) out.evidence = (out.evidence ? out.evidence + "\n" : "") + folds.join("；");
+    var ordered = {};
+    TP_FIELD_ORDER.forEach(function (field) { if (out[field] !== undefined) ordered[field] = out[field]; });
+    return ordered;
+  }
+  function tpNormForCompare(value) {
+    if (value === undefined || value === null) return "";
+    if (Array.isArray(value)) return value.map(function (v) { return String(v).trim(); }).filter(Boolean).join("");
+    return String(value).trim();
+  }
+  function tpSameView(a, b) {
+    for (var i = 0; i < TP_FIELD_ORDER.length; i += 1) {
+      var f = TP_FIELD_ORDER[i];
+      if (tpNormForCompare(a[f]) !== tpNormForCompare(b[f])) return false;
+    }
+    return true;
+  }
+  // 与渲染层 tryParseJson 同语义：整段 JSON.parse，失败则抓第一段 [...] 再试。
+  function tpTryParseJson(content) {
+    var sanitized = String(content === null || content === undefined ? "" : content).replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
+    try { return JSON.parse(sanitized); } catch (error) { /* 落到数组抓取 */ }
+    var match = sanitized.match(/\[[\s\S]*\]/);
+    if (match) {
+      try { return JSON.parse(match[0]); } catch (error) { return null; }
+    }
+    return null;
+  }
+  function tpRendererItems(parsed, allowVerificationPoints) {
+    if (Array.isArray(parsed)) return parsed;
+    if (parsed && typeof parsed === "object") {
+      var keys = allowVerificationPoints
+        ? ["items", "checks", "validations", "verificationPoints"]
+        : ["items", "checks", "validations"];
+      for (var i = 0; i < keys.length; i += 1) {
+        if (Array.isArray(parsed[keys[i]])) return parsed[keys[i]];
+      }
+    }
+    return null;
+  }
+  function tpLooksLikeItem(obj) {
+    var aliases = TP_FIELD_ALIASES.statement;
+    for (var i = 0; i < aliases.length; i += 1) {
+      if (typeof obj[aliases[i]] === "string" && obj[aliases[i]].trim()) return true;
+    }
+    return Object.keys(obj).some(function (key) {
+      return typeof obj[key] === "string" && obj[key].trim().length >= 8;
+    });
+  }
+  function repairThreePassContent(content, allowVerificationPoints) {
+    var text = typeof content === "string" ? content : "";
+    if (!text.trim()) return content;
+    var parsed = tpTryParseJson(text);
+    var items = tpRendererItems(parsed, allowVerificationPoints);
+    var generous = false;
+    if (!items && parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      // 宽口径抢救入口：渲染层不认的包装键、或顶层单对象本身就是一条。
+      if (allowVerificationPoints === false && Array.isArray(parsed.verificationPoints) && parsed.verificationPoints.length) {
+        items = parsed.verificationPoints; generous = true;
+      }
+      for (var w = 0; !items && w < TP_WRAPPER_KEYS.length; w += 1) {
+        if (Array.isArray(parsed[TP_WRAPPER_KEYS[w]]) && parsed[TP_WRAPPER_KEYS[w]].length) {
+          items = parsed[TP_WRAPPER_KEYS[w]]; generous = true;
+        }
+      }
+      if (!items && tpLooksLikeItem(parsed)) { items = [parsed]; generous = true; }
+    }
+    if (!items || !items.length) return content;
+    var repaired = [];
+    var needsRepair = generous;
+    for (var i = 0; i < items.length; i += 1) {
+      var salvaged = tpSalvageItem(items[i]);
+      if (!salvaged) { needsRepair = true; continue; }
+      if (!tpSameView(tpRendererView(items[i]), salvaged)) needsRepair = true;
+      repaired.push(salvaged);
+    }
+    if (!repaired.length) {
+      // 一条都捞不出可用 statement：走原文兜底（全角方括号使渲染层
+      // tryParseJson 无从提取数组，落到 tp_raw_0 展示原文）。
+      return text.replace(/\[/g, "【").replace(/\]/g, "】");
+    }
+    if (!needsRepair) return content;
+    return JSON.stringify(repaired);
+  }
+
   // ---------- 解读入口（与桌面 ai:interpret-bazi / ai:interpret-chart 处理器等价） ----------
   async function interpretBaziShim(input) {
     var settings = getAiSettingsShim();
@@ -9617,7 +9857,9 @@ function makeExcerpt(content, terms, maxLen) {
       { role: "system", content: buildAiSystemPrompt("bazi", settings.style, settings.depth) },
       { role: "user", content: buildAiUserPrompt("bazi", settings.useLibrary, settings.usePersonalRules, inputObj) }
     ], "bazi", threePassRequestOptions(inputObj));
-    return { content: sanitizeAiContent(content) };
+    var cleaned = sanitizeAiContent(content);
+    if (inputObj && inputObj.phase === "three_pass") cleaned = repairThreePassContent(cleaned, true);
+    return { content: cleaned };
   }
 
   async function interpretChartShim(input) {
@@ -9650,7 +9892,9 @@ function makeExcerpt(content, terms, maxLen) {
       { role: "system", content: buildAiSystemPrompt(system, settings.style, settings.depth) },
       { role: "user", content: buildAiUserPrompt(system, settings.useLibrary, settings.usePersonalRules, inputObj) }
     ], system, threePassRequestOptions(inputObj));
-    return { content: sanitizeAiContent(content) };
+    var cleaned = sanitizeAiContent(content);
+    if (inputObj && inputObj.phase === "three_pass") cleaned = repairThreePassContent(cleaned, false);
+    return { content: cleaned };
   }
 
   // ---------- 连接检测（与桌面 ai:test-settings 等价，改为中转 /models） ----------
@@ -9787,10 +10031,10 @@ function makeExcerpt(content, terms, maxLen) {
       return { ok: true };
     },
     checkForUpdates: async function () {
-      return { currentVersion: "0.2.2-mobile.8", latestVersion: "0.2.2-mobile.8", updateAvailable: false, mandatory: false, notes: [] };
+      return { currentVersion: "0.2.2-mobile.9", latestVersion: "0.2.2-mobile.9", updateAvailable: false, mandatory: false, notes: [] };
     },
     getAbout: async function () {
-      return { version: "0.2.2-mobile.8", name: "Jun易·源" };
+      return { version: "0.2.2-mobile.9", name: "Jun易·源" };
     },
     getDailyCreditStatus: async function () {
       return { claimable: false, claimedToday: true, localMode: true };
