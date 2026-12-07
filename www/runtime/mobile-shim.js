@@ -9344,6 +9344,14 @@ function makeExcerpt(content, terms, maxLen) {
   // v2 改为：字段级哨兵判定 + 以“多来源交叉印证”选准值 + 逐副本判定可否
   // 统一。字段全部具体、与准值不同的副本一律视为真实人工校准或真实冲突，
   // 原样保留，第五条不被绕过。
+  //
+  // v3 修订（2026-12-07 真机实测后，见 SANGUAN-FIX3.md）：v2 的签名只含五个
+  // 实质字段，模型逐字比对 JSON 转储时仍能看到两类同名重复字段分歧——
+  // 存档 baziAnalysis.engineNow 与提示词正文现场生成的引擎当前时间、
+  // 各校准副本的 manualAdjusted（true/false/缺失并存）。v3 在 v2 统一之后
+  // 再做一层“重复字段同步”：engineNow 对齐本次运行的引擎时刻；
+  // manualAdjusted 在 chart.calibration 属于共识集时对齐其取值。细节与
+  // 护栏见 normalizeBaziInterpretInput 内的 v3 注释。
   function calFieldText(value) {
     return typeof value === "string" ? value.trim() : "";
   }
@@ -9438,47 +9446,130 @@ function makeExcerpt(content, terms, maxLen) {
     var analysis = chart.baziAnalysis;
     var rawAnalysis = chart.raw && chart.raw.baziAnalysis;
     var authoritative = pickAuthoritativeCalibration(input);
-    if (!authoritative) return input; // 全盘只有占位校准：无准值可依，原样放行
-    var authSig = calSignature(authoritative);
-    var corroborated = calibrationVoteCount(input, authoritative, false) >= 2;
-    var storedConsensus = calibrationVoteCount(input, authoritative, true) >= 2;
-    // 逐副本判定可否统一到准值：
-    //  - 占位壳（喜用+格局皆哨兵）：可统一（v1 语义 + 变体 (1)）；
-    //  - payload.systemCalibration 槽位：它不是用户数据，而是渲染层每次打开
-    //    实时重算的推断值；仅当存档侧已形成共识（≥2 处存档一致）时才让它
-    //    让位给存档共识（变体 (3)），且它自身带 manualAdjusted 时不动；
-    //  - 其余副本：仅当准值已被交叉印证、且副本自身仍带着未定哨兵字段
-    //    （如格局仍写着“待复核格局”的旧推断快照，变体 (2)）时才统一；
-    //    字段全部具体而与准值不同的副本 = 真实人工校准或真实冲突，保留。
-    function isReplaceable(cal, isLiveSystemSlot) {
-      if (!cal || typeof cal !== "object") return false;
-      if (calSignature(cal) === authSig) return false;
-      if (isPlaceholderCalibration(cal)) return true;
-      if (isLiveSystemSlot) return storedConsensus && cal.manualAdjusted !== true;
-      return corroborated && hasSentinelField(cal);
+    var authSig = authoritative ? calSignature(authoritative) : "";
+    var work = input;
+    var workIsClone = false;
+    function ensureWorkClone() {
+      if (workIsClone) return true;
+      try { work = JSON.parse(JSON.stringify(input)); } catch (error) { return false; }
+      workIsClone = true;
+      return true;
     }
-    var needsRepair = isReplaceable(input.calibration, false)
-      || isReplaceable(input.systemCalibration, true)
-      || isReplaceable(chart.calibration, false)
-      || isReplaceable(analysis && analysis.calibration, false)
-      || isReplaceable(analysis && analysis.systemCalibration, false)
-      || isReplaceable(rawAnalysis && rawAnalysis.calibration, false);
-    if (!needsRepair) return input;
-    var cloned;
-    try { cloned = JSON.parse(JSON.stringify(input)); } catch (error) { return input; }
-    var cChart = cloned.chart || {};
-    var cAnalysis = cChart.baziAnalysis;
-    var cRawAnalysis = cChart.raw && cChart.raw.baziAnalysis;
-    if (isReplaceable(cloned.calibration, false)) {
-      cloned.calibration = Object.assign({}, authoritative);
-      if (typeof cloned.manualPattern === "string") cloned.manualPattern = rebuildManualPattern(cloned.calibration, cChart);
+    if (authoritative) {
+      var corroborated = calibrationVoteCount(input, authoritative, false) >= 2;
+      var storedConsensus = calibrationVoteCount(input, authoritative, true) >= 2;
+      // 逐副本判定可否统一到准值：
+      //  - 占位壳（喜用+格局皆哨兵）：可统一（v1 语义 + 变体 (1)）；
+      //  - payload.systemCalibration 槽位：它不是用户数据，而是渲染层每次打开
+      //    实时重算的推断值；仅当存档侧已形成共识（≥2 处存档一致）时才让它
+      //    让位给存档共识（变体 (3)），且它自身带 manualAdjusted 时不动；
+      //  - 其余副本：仅当准值已被交叉印证、且副本自身仍带着未定哨兵字段
+      //    （如格局仍写着“待复核格局”的旧推断快照，变体 (2)）时才统一；
+      //    字段全部具体而与准值不同的副本 = 真实人工校准或真实冲突，保留。
+      function isReplaceable(cal, isLiveSystemSlot) {
+        if (!cal || typeof cal !== "object") return false;
+        if (calSignature(cal) === authSig) return false;
+        if (isPlaceholderCalibration(cal)) return true;
+        if (isLiveSystemSlot) return storedConsensus && cal.manualAdjusted !== true;
+        return corroborated && hasSentinelField(cal);
+      }
+      var needsRepair = isReplaceable(input.calibration, false)
+        || isReplaceable(input.systemCalibration, true)
+        || isReplaceable(chart.calibration, false)
+        || isReplaceable(analysis && analysis.calibration, false)
+        || isReplaceable(analysis && analysis.systemCalibration, false)
+        || isReplaceable(rawAnalysis && rawAnalysis.calibration, false);
+      if (needsRepair) {
+        if (!ensureWorkClone()) return input;
+        var cChart = work.chart || {};
+        var cAnalysis = cChart.baziAnalysis;
+        var cRawAnalysis = cChart.raw && cChart.raw.baziAnalysis;
+        if (isReplaceable(work.calibration, false)) {
+          work.calibration = Object.assign({}, authoritative);
+          if (typeof work.manualPattern === "string") work.manualPattern = rebuildManualPattern(work.calibration, cChart);
+        }
+        if (isReplaceable(work.systemCalibration, true)) work.systemCalibration = Object.assign({}, authoritative);
+        if (isReplaceable(cChart.calibration, false)) cChart.calibration = Object.assign({}, authoritative);
+        if (cAnalysis && isReplaceable(cAnalysis.calibration, false)) cAnalysis.calibration = Object.assign({}, authoritative);
+        if (cAnalysis && isReplaceable(cAnalysis.systemCalibration, false)) cAnalysis.systemCalibration = Object.assign({}, authoritative);
+        if (cRawAnalysis && isReplaceable(cRawAnalysis.calibration, false)) cRawAnalysis.calibration = Object.assign({}, authoritative);
+      }
     }
-    if (isReplaceable(cloned.systemCalibration, true)) cloned.systemCalibration = Object.assign({}, authoritative);
-    if (isReplaceable(cChart.calibration, false)) cChart.calibration = Object.assign({}, authoritative);
-    if (cAnalysis && isReplaceable(cAnalysis.calibration, false)) cAnalysis.calibration = Object.assign({}, authoritative);
-    if (cAnalysis && isReplaceable(cAnalysis.systemCalibration, false)) cAnalysis.systemCalibration = Object.assign({}, authoritative);
-    if (cRawAnalysis && isReplaceable(cRawAnalysis.calibration, false)) cRawAnalysis.calibration = Object.assign({}, authoritative);
-    return cloned;
+    // ---------- v3：重复字段同步（SANGUAN-FIX3） ----------
+    // v2 只统一了校准的五个实质字段，但最终提示词是整个载荷的 JSON 转储，
+    // 模型还会逐字比对其余同名重复字段，两类残留分歧在真机上被 gpt-6.1-sol
+    // 按第五条判成“输入字段存在冲突”（2026-12-07 实测）：
+    //  (a) engineNow：提示词正文的“引擎当前时间”由 ai-core 在组装时以
+    //      formatEngineNow() 现场计算，而转储里的 chart.baziAnalysis
+    //      .engineNow 是上一次成功运行落盘的快照时刻——构造上永远滞后，
+    //      PC 与手机同此（PC 只是没被模型较真）。同步法：把存档副本改写为
+    //      本次运行的引擎时刻（与正文同一函数 formatEngineNow 现场取值；
+    //      normalize 与正文组装在同一同步调用链上，秒级一致）。
+    //  (b) manualAdjusted：chart.calibration 的该字段是引擎在排盘时按
+    //      “校准是否有具体内容”派生的（normalizeCalibration），
+    //      baziAnalysis.calibration 的同名字段是工作流层落盘的快照位，
+    //      两者语义不同、长期不一致；v2 的五字段签名看不见它，被统一的
+    //      副本又因准值对象（系统推断集）不带此键而呈“缺失”，与
+    //      chart.calibration 的 true 并存即成分歧。同步法：仅当
+    //      chart.calibration 本身属于共识集（非占位、签名与准值相同、且
+    //      该字段是布尔值）时，把所有与准值同签名的副本的 manualAdjusted
+    //      对齐到 chart.calibration 的取值。chart.calibration 永不被写；
+    //      签名不同的副本（真实人工校准/真实冲突）一概不动。
+    // 两类同步都只作用于 normalize 的克隆体，存档数据不被改动；无分歧时
+    // （含新起盘：无 baziAnalysis、无 engineNow 可同步且 aux 已一致）仍
+    // 返回原对象，提示词与旧版逐字节相同。
+    function duplicatedFieldSyncPlan(root) {
+      var plan = { engineNow: null, auxValue: undefined };
+      var rChart = root && root.chart;
+      if (!rChart || typeof rChart !== "object") return plan;
+      var rAnalysis = rChart.baziAnalysis;
+      var rRawAnalysis = rChart.raw && rChart.raw.baziAnalysis;
+      var holders = [rAnalysis, rRawAnalysis].filter(function (h) {
+        return h && typeof h.engineNow === "string" && h.engineNow !== "";
+      });
+      if (holders.length) {
+        var nowText = formatEngineNow();
+        if (holders.some(function (h) { return h.engineNow !== nowText; })) plan.engineNow = nowText;
+      }
+      if (authoritative) {
+        var canon = rChart.calibration;
+        if (canon && typeof canon === "object" && typeof canon.manualAdjusted === "boolean"
+          && !isPlaceholderCalibration(canon) && calSignature(canon) === authSig) {
+          var copies = [root.calibration, root.systemCalibration,
+            rAnalysis && rAnalysis.calibration, rAnalysis && rAnalysis.systemCalibration,
+            rRawAnalysis && rRawAnalysis.calibration, rRawAnalysis && rRawAnalysis.systemCalibration];
+          var divergent = copies.some(function (c) {
+            return c && typeof c === "object" && calSignature(c) === authSig && (c.manualAdjusted === true) !== canon.manualAdjusted;
+          });
+          if (divergent) plan.auxValue = canon.manualAdjusted;
+        }
+      }
+      return plan;
+    }
+    function applyDuplicatedFieldSync(root, plan) {
+      var rChart = root.chart || {};
+      var rAnalysis = rChart.baziAnalysis;
+      var rRawAnalysis = rChart.raw && rChart.raw.baziAnalysis;
+      if (plan.engineNow !== null) {
+        if (rAnalysis && typeof rAnalysis.engineNow === "string" && rAnalysis.engineNow) rAnalysis.engineNow = plan.engineNow;
+        if (rRawAnalysis && typeof rRawAnalysis.engineNow === "string" && rRawAnalysis.engineNow) rRawAnalysis.engineNow = plan.engineNow;
+      }
+      if (plan.auxValue !== undefined) {
+        var copies = [root.calibration, root.systemCalibration,
+          rAnalysis && rAnalysis.calibration, rAnalysis && rAnalysis.systemCalibration,
+          rRawAnalysis && rRawAnalysis.calibration, rRawAnalysis && rRawAnalysis.systemCalibration];
+        copies.forEach(function (c) {
+          if (c && typeof c === "object" && calSignature(c) === authSig) c.manualAdjusted = plan.auxValue;
+        });
+      }
+    }
+    var syncPlan = duplicatedFieldSyncPlan(work);
+    if (syncPlan.engineNow !== null || syncPlan.auxValue !== undefined) {
+      if (!ensureWorkClone()) return input;
+      // 克隆后对象身份已变，按克隆体重算计划（engineNow 取更新后的同一时刻）再应用
+      applyDuplicatedFieldSync(work, duplicatedFieldSyncPlan(work));
+    }
+    return work;
   }
 
   // 过三关单次调用预算：480 秒（LATENCY 修复）。gpt-6.2-sol 经 kldai 生成完整
@@ -9696,10 +9787,10 @@ function makeExcerpt(content, terms, maxLen) {
       return { ok: true };
     },
     checkForUpdates: async function () {
-      return { currentVersion: "0.2.2-mobile.1", latestVersion: "0.2.2-mobile.1", updateAvailable: false, mandatory: false, notes: [] };
+      return { currentVersion: "0.2.2-mobile.8", latestVersion: "0.2.2-mobile.8", updateAvailable: false, mandatory: false, notes: [] };
     },
     getAbout: async function () {
-      return { version: "0.2.2-mobile.1", name: "Jun易·源" };
+      return { version: "0.2.2-mobile.8", name: "Jun易·源" };
     },
     getDailyCreditStatus: async function () {
       return { claimable: false, claimedToday: true, localMode: true };
