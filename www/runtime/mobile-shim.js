@@ -18,6 +18,175 @@
   var DEFAULT_MODEL = "gpt-6.2-sol";
   var STORE_KEY = "jiji-yuan-local-store-v1";
 
+  // ---------- v10：启动时解除上次页面遗留的运行态 ----------
+  // 三套工作台（八字/六爻/大六壬）的自动保存都会把 actionState/actionHint
+  // 原样写进 jiji.workflow.<chartId>，并同步一份到主 store 的
+  // chartWorkspaces。渲染层恢复时只特判正式报告 reportStatus="generating"，
+  // 其余会恢复 running_three_pass；但新页面里并没有对应 Promise，按钮遂被
+  // 永久禁用并一直转圈。本脚本是 body 末尾的经典脚本，渲染层是 module：
+  // module 默认 defer，所以这里在渲染层执行/恢复前运行。只在每次页面启动
+  // 同步清理一次；页面运行后自动保存的新 running_* 不会被本函数回头修改，
+  // 因而不会打断当前页面真实请求。无法解析或无关的 localStorage 原样保留，
+  // 未变化的 JSON 也不重写。
+  function isProvablyEmptyThreePassShell(item, index) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    if (item.id !== "tp_" + index || item.statement !== "验证点 " + (index + 1)) return false;
+    if (item.verdict !== "pending" || (item.correction != null && String(item.correction).trim())) return false;
+    var allowed = {
+      id: true, statement: true, anchorFields: true, evidence: true, timeWindow: true,
+      domain: true, people: true, confidence: true, whyThisIsNotGeneric: true,
+      ifWrongReconsider: true, verdict: true, correction: true
+    };
+    var keys = Object.keys(item);
+    for (var i = 0; i < keys.length; i += 1) if (!allowed[keys[i]]) return false;
+    if (item.anchorFields != null && (!Array.isArray(item.anchorFields) || item.anchorFields.length)) return false;
+    var textFields = ["evidence", "timeWindow", "domain", "people", "whyThisIsNotGeneric", "ifWrongReconsider"];
+    for (var j = 0; j < textFields.length; j += 1) {
+      var value = item[textFields[j]];
+      if (value != null && String(value).trim()) return false;
+    }
+    return item.confidence == null || item.confidence === "";
+  }
+  function removeEmptyThreePassShells(holder) {
+    if (!holder || !Array.isArray(holder.threePassChecks)) return 0;
+    var before = holder.threePassChecks.length;
+    holder.threePassChecks = holder.threePassChecks.filter(function (item, index) {
+      return !isProvablyEmptyThreePassShell(item, index);
+    });
+    return before - holder.threePassChecks.length;
+  }
+  function sanitizePersistedWorkflowSnapshot(snapshot) {
+    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) return false;
+    var changed = false;
+    var removedShells = removeEmptyThreePassShells(snapshot);
+    if (removedShells) changed = true;
+    var checks = Array.isArray(snapshot.threePassChecks) ? snapshot.threePassChecks : [];
+    var settled = checks.filter(function (item) {
+      return item && (item.verdict === "right" || item.verdict === "wrong" || item.verdict === "partial");
+    }).length;
+    var report = typeof snapshot.formalReport === "string" ? snapshot.formalReport : "";
+    var interruptedThreePass = snapshot.actionState === "running_three_pass";
+    var interruptedFormal = snapshot.actionState === "running_final" || snapshot.reportStatus === "generating";
+
+    // 追问的 busy 标记本身不落盘，但八字/大六壬会把 pending 占位轮次随
+    // followUps 自动保存，六爻则会留下运行中 hint。新页面没有对应请求，
+    // 把精确占位文案收口为已中断；用户问题和其它对话全部保留。
+    var interruptedFollowUp = false;
+    if (Array.isArray(snapshot.followUps)) {
+      snapshot.followUps.forEach(function (turn) {
+        if (turn && turn.pending === true && turn.role === "assistant"
+          && (turn.content === "AI 正在追问中，请稍等。" || turn.content === "AI 正在思考追问，请稍等。")) {
+          turn.content = "上次追问在运行中被中断，可以重新提问。";
+          delete turn.pending;
+          interruptedFollowUp = true;
+          changed = true;
+        }
+      });
+    }
+    if (snapshot.actionHint === "AI 正在思考追问...") interruptedFollowUp = true;
+
+    function setStage(status, next, tone) {
+      snapshot.stageStatus = status;
+      snapshot.nextStep = next;
+      snapshot.statusTone = tone;
+    }
+    function setCheckStage() {
+      if (!checks.length) setStage("过三关已中断", "重新过三关", "active");
+      else if (settled === checks.length) setStage("三关已确认", "生成正式解读", "ready");
+      else setStage("三关确认中 " + settled + "/" + checks.length, "逐条标记对/部分/不对", "active");
+    }
+
+    if (interruptedThreePass) {
+      snapshot.actionState = checks.length && settled === checks.length ? "ready_for_final" : "idle";
+      snapshot.actionHint = !checks.length
+        ? "上次过三关在运行中被中断，没有收到可用条目，可以重新运行。"
+        : settled === checks.length
+          ? "上次过三关在运行中被中断，已保留原有核验条目；可以重新运行，或生成正式解读。"
+          : "上次过三关在运行中被中断，已保留原有核验条目；可以重新运行，或继续确认。";
+      snapshot.reportStatus = snapshot.finalReady ? "complete" : report.trim() ? "incomplete" : "not_started";
+      if (snapshot.aiText === "AI 正在过三关...") snapshot.aiText = "";
+      if (snapshot.finalReady) setStage("正式解读已完成", "可以继续追问或导出记录", "done");
+      else setCheckStage();
+      changed = true;
+    } else if (interruptedFormal) {
+      if (snapshot.finalReady) {
+        snapshot.actionState = "ready_for_final";
+        snapshot.actionHint = "上次正式解读重新生成时被中断，已保留原报告，可以重新生成。";
+        snapshot.reportStatus = "complete";
+        setStage("正式解读已完成", "可以继续追问或导出记录", "done");
+      } else {
+        snapshot.actionState = "blocked";
+        snapshot.actionHint = report.trim()
+          ? "上次正式解读在生成中被中断，已保留落稿内容，可以重新生成。"
+          : "上次正式解读在生成中被中断，没有收到完整报告，可以重新生成。";
+        snapshot.reportStatus = report.trim() ? "incomplete" : "failed";
+        setStage("正式解读已中断", "重新生成正式解读", "active");
+      }
+      if (snapshot.aiText === "AI 正在生成正式解读...") snapshot.aiText = report;
+      changed = true;
+    } else if (removedShells && !snapshot.finalReady) {
+      // v8 空壳也可能停在 ready_for_final。只删可证明为空的条目；若仍有
+      // 实质条目，不改用户原状态/提示，仅按剩余条目修正阶段计数。
+      if (!checks.length) {
+        if (snapshot.actionState === "ready_for_final") {
+          snapshot.actionState = "idle";
+          snapshot.actionHint = "上次过三关条目为空，已清除空条目，可以重新运行。";
+        }
+        snapshot.reportStatus = report.trim() ? "incomplete" : snapshot.actionState === "blocked" ? "failed" : "not_started";
+        setStage("过三关无有效条目", "重新过三关", "active");
+      } else {
+        setCheckStage();
+      }
+      changed = true;
+    }
+    if (interruptedFollowUp && !interruptedThreePass && !interruptedFormal) {
+      snapshot.actionHint = "上次追问在运行中被中断，可以重新提问。";
+      changed = true;
+    }
+    return changed;
+  }
+  function sanitizePersistedWorkflowsAtBoot() {
+    if (typeof localStorage === "undefined") return;
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i += 1) {
+        var key = localStorage.key(i);
+        if (typeof key === "string" && key.indexOf("jiji.workflow.") === 0) keys.push(key);
+      }
+      keys.forEach(function (key) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (!raw) return;
+          var snapshot = JSON.parse(raw);
+          if (sanitizePersistedWorkflowSnapshot(snapshot)) localStorage.setItem(key, JSON.stringify(snapshot));
+        } catch (error) { /* 单个损坏快照原样保留，不阻塞启动 */ }
+      });
+      var storeRaw = localStorage.getItem(STORE_KEY);
+      if (!storeRaw) return;
+      var store = JSON.parse(storeRaw);
+      if (!store || typeof store !== "object" || Array.isArray(store)) return;
+      var changed = false;
+      (Array.isArray(store.chartWorkspaces) ? store.chartWorkspaces : []).forEach(function (workspace) {
+        if (!workspace || !workspace.snapshot) return;
+        if (workspace.reportStatus === "generating" && workspace.snapshot.reportStatus !== "generating") workspace.snapshot.reportStatus = "generating";
+        if (!sanitizePersistedWorkflowSnapshot(workspace.snapshot)) return;
+        workspace.reportStatus = workspace.snapshot.reportStatus ?? workspace.reportStatus;
+        workspace.stageStatus = workspace.snapshot.stageStatus ?? null;
+        workspace.nextStep = workspace.snapshot.nextStep ?? null;
+        workspace.statusTone = workspace.snapshot.statusTone ?? null;
+        changed = true;
+      });
+      // 八字旧记录是工作流快照缺失时的恢复来源；只移除其中可证明为空的
+      // v8 条目，避免日后快照失效时空壳复活。报告、原文和实质条目不动。
+      (Array.isArray(store.charts) ? store.charts : []).forEach(function (chart) {
+        if (chart && removeEmptyThreePassShells(chart.baziAnalysis)) changed = true;
+        if (chart && chart.raw && removeEmptyThreePassShells(chart.raw.baziAnalysis)) changed = true;
+      });
+      if (changed) localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    } catch (error) { /* 存储不可用/主 store 损坏时保持原样，交给原有恢复逻辑 */ }
+  }
+  sanitizePersistedWorkflowsAtBoot();
+
   // ---------- 本地存储（与渲染层 localApi 共用同一份 store） ----------
   function readLocalStore() {
     try {
@@ -330,6 +499,79 @@
   // JS 看门狗在 timeoutMs 到点时先行报错，保证与 fetch 的 AbortSignal.timeout
   // 总时限语义一致。注意：原生请求本身无法取消，看门狗触发后它可能在后台跑完，
   // 结果会被直接丢弃。
+
+  // iOS 挂起时 WKWebView 的普通 setTimeout 可能随进程一起冻结；若只靠它，
+  // 回到前台后还要等剩余“活跃时间”才超时，墙钟上可远超预算。这里记录
+  // Date.now() 绝对截止时间：正常 timer 仍按原 timeoutMs 触发；页面恢复
+  // 可见/获焦/pageshow 或 Capacitor resume 时再核对墙钟。原生 Promise 的
+  // settle 处理器先登记且微任务先于恢复事件执行，所以已经返回的响应会被
+  // settled 标记保护，不会因恢复检查被丢弃。请求字段和预算均不改变。
+  function awaitNativeWithWallClockTimeout(nativePromise, timeoutMs) {
+    var deadline = Date.now() + timeoutMs;
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var timer = null;
+      var resumeHandle = null;
+      function cleanup() {
+        if (timer !== null) clearTimeout(timer);
+        if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
+          window.removeEventListener("focus", checkDeadline);
+          window.removeEventListener("pageshow", checkDeadline);
+        }
+        if (typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+          document.removeEventListener("visibilitychange", checkDeadline);
+        }
+        if (resumeHandle && typeof resumeHandle.remove === "function") {
+          try { void resumeHandle.remove(); } catch (error) { /* 监听清理失败不影响已完成请求 */ }
+        }
+      }
+      function finish(callback, value) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        callback(value);
+      }
+      function checkDeadline(event) {
+        if (settled) return;
+        if (event && event.type === "visibilitychange" && typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        var remaining = deadline - Date.now();
+        if (remaining <= 0) {
+          var err = new Error("CapacitorHttp 请求超过 " + timeoutMs + "ms 未返回");
+          err.name = "TimeoutError";
+          finish(reject, err);
+          return;
+        }
+        if (timer !== null) clearTimeout(timer);
+        timer = setTimeout(checkDeadline, remaining);
+      }
+      Promise.resolve(nativePromise).then(
+        function (value) { finish(resolve, value); },
+        function (error) { finish(reject, error); }
+      );
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener("focus", checkDeadline);
+        window.addEventListener("pageshow", checkDeadline);
+      }
+      if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+        document.addEventListener("visibilitychange", checkDeadline);
+      }
+      try {
+        var appPlugin = typeof window !== "undefined" && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (appPlugin && typeof appPlugin.addListener === "function") {
+          var maybeHandle = appPlugin.addListener("resume", checkDeadline);
+          if (maybeHandle && typeof maybeHandle.then === "function") {
+            maybeHandle.then(function (handle) {
+              resumeHandle = handle;
+              if (settled) cleanup();
+            }).catch(function () { /* DOM 恢复事件仍可兜底 */ });
+          } else {
+            resumeHandle = maybeHandle;
+          }
+        }
+      } catch (error) { /* App 插件不可用时使用 DOM 恢复事件 */ }
+      timer = setTimeout(checkDeadline, timeoutMs);
+    });
+  }
   async function relayHttpRequest(request) {
     var timeoutMs = Math.max(1000, request.timeoutMs || 15000);
     var nativeRequest = resolveNativeHttpRequest();
@@ -357,16 +599,7 @@
         if (nativePromise && typeof nativePromise.catch === "function") {
           nativePromise.catch(function () { /* 看门狗先触发时吞掉迟到的拒绝，避免未处理 rejection */ });
         }
-        var raced = await Promise.race([
-          nativePromise,
-          new Promise(function (_resolve, reject) {
-            setTimeout(function () {
-              var err = new Error("CapacitorHttp 请求超过 " + timeoutMs + "ms 未返回");
-              err.name = "TimeoutError";
-              reject(err);
-            }, timeoutMs);
-          })
-        ]);
+        var raced = await awaitNativeWithWallClockTimeout(nativePromise, timeoutMs);
         var nativeData = raced.data;
         if (typeof nativeData === "string" && !request.rawText) {
           var trimmedNative = nativeData.trim();
@@ -10031,10 +10264,10 @@ function makeExcerpt(content, terms, maxLen) {
       return { ok: true };
     },
     checkForUpdates: async function () {
-      return { currentVersion: "0.2.2-mobile.9", latestVersion: "0.2.2-mobile.9", updateAvailable: false, mandatory: false, notes: [] };
+      return { currentVersion: "0.2.2-mobile.10", latestVersion: "0.2.2-mobile.10", updateAvailable: false, mandatory: false, notes: [] };
     },
     getAbout: async function () {
-      return { version: "0.2.2-mobile.9", name: "Jun易·源" };
+      return { version: "0.2.2-mobile.10", name: "Jun易·源" };
     },
     getDailyCreditStatus: async function () {
       return { claimable: false, claimedToday: true, localMode: true };
